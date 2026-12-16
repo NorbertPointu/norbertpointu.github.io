@@ -48,7 +48,7 @@ header p{margin:6px 0 0;font-size:19px;opacity:.95}
 .ed{margin-top:14px;display:grid;gap:12px}
 .blk{border:2px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--bg)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row input{width:96px}.row select{width:130px}
+.row input{width:96px}.row input.mmss{width:110px}input.bad{border-color:var(--red);background:var(--zone)}.row select{width:130px}
 .row label{font-size:16px;display:flex;gap:6px;align-items:center}
 .tr{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-top:2px solid var(--line)}
 .tr svg{width:110px;height:110px;background:var(--zone);border-radius:12px}
@@ -291,11 +291,22 @@ function renderPlan(){
       (ed?editor(key,ed):'<div class="row" style="margin-top:12px"><button class="alt" data-act="edit" data-key="'+key+'">Modifier</button></div>')+'</div>';
   }).join('');
 }
+// Durées saisies en mm:ss : « 1:30 » = 1 min 30, « 0:45 » = 45 s, « 10 » = 10 min, « 1:05:00 » = 1 h 05.
+const mmssIn=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
+function parseDur(v){
+  v=v.trim().replace(/[’'"]/g,':').replace(/[.,]/g,':').replace(/:$/,'');
+  if(!v)return 0;
+  let m;
+  if(m=v.match(/^(\d+):(\d{1,2}):(\d{1,2})$/))return m[2]<60&&m[3]<60?(+m[1])*3600+(+m[2])*60+(+m[3]):null;
+  if(m=v.match(/^(\d+):(\d{1,2})$/))return m[2]<60?(+m[1])*60+(+m[2]):null;
+  if(m=v.match(/^\d+$/))return (+v)*60;
+  return null;
+}
 function editor(key,j){
   const opt=cur=>['footing','effort','recup','course'].map(o=>'<option'+(o===cur?' selected':'')+' value="'+o+'">'+({footing:'Footing',effort:'Effort',recup:'Récup',course:'Course'}[o])+'</option>').join('');
   return '<div class="ed" data-key="'+key+'"><label class="row">Titre <input data-f="titre" value="'+esc(j.titre||'')+'" style="width:100%"></label>'+
-  j.blocs.map((b,bi)=>'<div class="blk"><div class="row"><label>Répétitions <input type="number" min="1" data-b="'+bi+'" data-f="n" value="'+(b.n||1)+'"></label><label>Séries <input type="number" min="1" data-b="'+bi+'" data-f="sets" value="'+(b.sets||1)+'"></label><label>Entre séries (min) <input type="number" min="0" step="0.5" data-b="'+bi+'" data-f="rest" value="'+((b.rest||0)/60)+'"></label></div>'+
-    b.steps.map((s,si)=>'<div class="row"><select data-b="'+bi+'" data-s="'+si+'" data-f="k" aria-label="Type">'+opt(s.k)+'</select><label>m <input type="number" min="0" data-b="'+bi+'" data-s="'+si+'" data-f="d" value="'+(s.d||'')+'"></label><label>min <input type="number" min="0" step="0.25" data-b="'+bi+'" data-s="'+si+'" data-f="t" value="'+(s.t?s.t/60:'')+'"></label><label>% VMA <input type="number" min="0" max="120" data-b="'+bi+'" data-s="'+si+'" data-f="v" value="'+(s.v||'')+'"></label><label><input type="checkbox" style="width:26px;height:26px;min-height:0" data-b="'+bi+'" data-s="'+si+'" data-f="eq"'+(s.eq?' checked':'')+'> = effort</label><button class="alt" data-act="delStep" data-b="'+bi+'" data-s="'+si+'" aria-label="Supprimer l’étape">✕</button></div>').join('')+
+  j.blocs.map((b,bi)=>'<div class="blk"><div class="row"><label>Répétitions <input type="number" min="1" data-b="'+bi+'" data-f="n" value="'+(b.n||1)+'"></label><label>Séries <input type="number" min="1" data-b="'+bi+'" data-f="sets" value="'+(b.sets||1)+'"></label><label>Entre séries <input type="text" inputmode="numeric" placeholder="mm:ss" class="mmss" data-b="'+bi+'" data-f="rest" value="'+(b.rest?mmssIn(b.rest):'')+'"></label></div>'+
+    b.steps.map((s,si)=>'<div class="row"><select data-b="'+bi+'" data-s="'+si+'" data-f="k" aria-label="Type">'+opt(s.k)+'</select><label>m <input type="number" min="0" data-b="'+bi+'" data-s="'+si+'" data-f="d" value="'+(s.d||'')+'"></label><label>durée <input type="text" inputmode="numeric" placeholder="mm:ss" class="mmss" data-b="'+bi+'" data-s="'+si+'" data-f="t" value="'+(s.t?mmssIn(s.t):'')+'"></label><label>% VMA <input type="number" min="0" max="120" data-b="'+bi+'" data-s="'+si+'" data-f="v" value="'+(s.v||'')+'"></label><label><input type="checkbox" style="width:26px;height:26px;min-height:0" data-b="'+bi+'" data-s="'+si+'" data-f="eq"'+(s.eq?' checked':'')+'> = effort</label><button class="alt" data-act="delStep" data-b="'+bi+'" data-s="'+si+'" aria-label="Supprimer l’étape">✕</button></div>').join('')+
     '<div class="row"><button class="alt" data-act="addStep" data-b="'+bi+'">+ Étape</button><button class="alt" data-act="delBloc" data-b="'+bi+'">Supprimer le bloc</button></div></div>').join('')+
   '<div class="row"><button class="alt" data-act="addBloc">+ Bloc</button><button data-act="save">Enregistrer</button><button class="alt" data-act="cancel">Annuler</button></div></div>';
 }
@@ -304,11 +315,13 @@ $('days').addEventListener('input',e=>{
   const j=S.edit[box.dataset.key],f=el.dataset.f;
   if(f==='titre'){j.titre=el.value;return}
   const b=j.blocs[+el.dataset.b];
-  if(el.dataset.s===undefined){const v=+el.value||0;b[f]=f==='rest'?v*60:Math.max(1,v);return}
+  if(el.dataset.s===undefined){
+    if(f==='rest'){const v=parseDur(el.value);el.classList.toggle('bad',v===null);if(v!==null)b.rest=v;return}
+    b[f]=Math.max(1,+el.value||0);return}
   const s=b.steps[+el.dataset.s];
   if(f==='k')s.k=el.value;
   else if(f==='eq')s.eq=el.checked;
-  else if(f==='t'){const v=+el.value;if(v)s.t=Math.round(v*60);else delete s.t}
+  else if(f==='t'){const v=parseDur(el.value);el.classList.toggle('bad',v===null);if(v)s.t=v;else if(v===0)delete s.t}
   else{const v=+el.value;if(v)s[f]=v;else delete s[f]}
 });
 $('days').addEventListener('click',async e=>{
