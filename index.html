@@ -520,6 +520,28 @@ document.querySelector('main').addEventListener('change',e=>{
   if(f==='seance'){if(sp==='course')renderPlan();renderLibres(sp)}
 });
 
+/* ---------- séances ouvertes par erreur (iPhone) ---------- */
+// Un toucher pendant ou juste après un défilement n'ouvre pas la séance.
+let lastScroll=0,touchY=null,touchMoved=false;
+addEventListener('scroll',()=>{lastScroll=Date.now()},{passive:true});
+addEventListener('touchstart',e=>{touchY=e.touches[0].clientY;touchMoved=false},{passive:true});
+addEventListener('touchmove',e=>{if(touchY!==null&&Math.abs(e.touches[0].clientY-touchY)>8)touchMoved=true},{passive:true});
+const scrolling=()=>touchMoved||Date.now()-lastScroll<300;
+// En quittant la page, les séances ouvertes sans changement se referment
+// (Safari garde la page telle quelle et la remontrait ouverte au retour).
+function closeUntouched(){
+  let n=0;
+  for(const k of Object.keys(S.edit)){
+    const j=S.edit[k];if(j._new)continue;
+    let same=false;try{same=JSON.stringify(j)===JSON.stringify(getJ(k))}catch(e){}
+    if(same){delete S.edit[k];n++}
+  }
+  if(n){renderPlan();renderLibres()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)closeUntouched()});
+addEventListener('pagehide',closeUntouched);
+addEventListener('pageshow',e=>{if(e.persisted)closeUntouched()});
+
 /* ---------- modifications et envoi ---------- */
 function need(){
   if(TOKEN)return true;
@@ -704,8 +726,8 @@ document.querySelector('main').addEventListener('click',e=>{
     const key='L|'+sp+'|'+(list.length-1);S.edit[key]={...clone(j),_new:true};
     renderLibres(sp);return;
   }
-  // toucher la carte d'une séance l'ouvre (plus de bouton « Modifier »)
-  const tap=!e.target.closest('button,input,select,a')&&e.target.closest('.day[data-open]');
+  // toucher la carte d'une séance l'ouvre (plus de bouton « Modifier ») ; pas pendant un défilement
+  const tap=!e.target.closest('button,input,select,a')&&!scrolling()&&e.target.closest('.day[data-open]');
   const bt=tap?{dataset:{act:'edit',key:tap.dataset.open},closest:()=>null}:e.target.closest('button[data-act]');if(!bt)return;
   const act=bt.dataset.act,box=bt.closest('.ed'),key=bt.dataset.key||box?.dataset.key;
   if(act==='actif'&&key){
