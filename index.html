@@ -99,6 +99,9 @@ button.ic:hover{background:rgba(255,107,107,.12)}
 .rep4 input{padding:0 8px;text-align:center}
 .two{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px}
 .two .f.chk{white-space:nowrap;padding:8px 12px}
+.ed .row:last-child{flex-wrap:nowrap}
+.ed .row:last-child{align-items:center}
+.ed .row:last-child>button:not(.ic){flex:1 1 auto;min-width:0;padding:0 10px;white-space:nowrap}
 .tag{align-self:flex-start;font-size:13px;font-weight:600;color:var(--route);background:rgba(61,155,255,.12);border:1px solid rgba(61,155,255,.35);border-radius:99px;padding:3px 10px}
 .f.chk.wait{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}
 .empty{color:var(--mut);padding:22px;text-align:center;border:1px dashed var(--line2);border-radius:var(--r)}
@@ -535,7 +538,7 @@ function hiitEditor(key,j){
     (gi>0?'<label class="f chk wait"><input type="checkbox" data-g="'+gi+'" data-f="pause"'+(g.pause?' checked':'')+'><span>⏸ Pause avant cette partie</span></label>':'')+
     '<div class="rep4">'+fld('Blocs',nb(gi,'sets',g.sets))+fld('Répét.',nb(gi,'n',g.n))+fld('Effort',tm(g,gi,'eff',g.eff))+fld('Récup',tm(g,gi,'rec',g.rec))+'</div>'+
   '</div>').join('')+
-  '<div class="row"><button class="ghost" data-act="addGroupe">+ Partie</button><button class="pri" data-act="ok">Valider</button><button class="ghost" data-act="cancel">Annuler</button>'+(key.startsWith('L|')?'<button class="danger" data-act="delSeance">Supprimer la séance</button>':'')+'</div></div>';
+  '<div class="row"><button class="ghost" data-act="addGroupe">+ Partie</button><button class="pri" data-act="ok">Valider</button><button class="ghost" data-act="cancel">Annuler</button>'+(key.startsWith('L|')?trashBtn('delSeance','','Supprimer la séance'):'')+'</div></div>';
 }
 // HIIT : un nombre seul = des secondes (« 30 » = 30 s) ; « 1:30 » = 1 min 30.
 function parseDurSec(v){v=v.trim();return /^\d+$/.test(v)?+v:parseDur(v)}
@@ -560,7 +563,7 @@ function editor(key,j,sp){
     b.steps.map((s,si)=>{const a=' data-b="'+bi+'" data-s="'+si+'"';
       return '<div class="step"><div class="fs">'+fld('Type','<select'+a+' data-f="k">'+opt(s.k)+'</select>')+champs(s,a)+'</div><button class="x ghost" data-act="delStep"'+a+' aria-label="Supprimer l’étape">✕</button></div>'}).join('')+
     '<div class="row"><button class="ghost" data-act="addStep" data-b="'+bi+'">+ Étape</button></div></div>').join('')+
-  '<div class="row"><button class="ghost" data-act="addBloc">+ Bloc</button><button class="pri" data-act="ok">Valider</button><button class="ghost" data-act="cancel">Annuler</button>'+(key.startsWith('L|')?'<button class="danger" data-act="delSeance">Supprimer la séance</button>':'')+'</div></div>';
+  '<div class="row"><button class="ghost" data-act="addBloc">+ Bloc</button><button class="pri" data-act="ok">Valider</button><button class="ghost" data-act="cancel">Annuler</button>'+(key.startsWith('L|')?trashBtn('delSeance','','Supprimer la séance'):'')+'</div></div>';
 }
 document.querySelector('main').addEventListener('input',e=>{
   const el=e.target,box=el.closest('.ed');if(!box)return;
