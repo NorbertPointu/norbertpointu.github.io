@@ -88,6 +88,10 @@ main{max-width:1100px;margin:auto;padding:18px 16px 60px}
 .day .act{margin-top:auto;display:flex;gap:8px}
 .pace{color:var(--acc);font-weight:700;white-space:nowrap}
 .day li.pz,.day .pz{color:var(--route);font-weight:700}
+.bh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:14px;color:var(--mut)}
+button.ic{width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--line2);border-radius:12px;color:#ff6b6b;flex:none}
+button.ic svg{width:20px;height:20px;fill:currentColor}
+button.ic:hover{background:rgba(255,107,107,.12)}
 .tag{align-self:flex-start;font-size:13px;font-weight:600;color:var(--route);background:rgba(61,155,255,.12);border:1px solid rgba(61,155,255,.35);border-radius:99px;padding:3px 10px}
 .f.chk.wait{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}
 .empty{color:var(--mut);padding:22px;text-align:center;border:1px dashed var(--line2);border-radius:var(--r)}
@@ -508,6 +512,8 @@ function recapLines(j,sp){
   if(at>0)L.splice(at,0,'<li class="pz">⏸ Pause</li>');
   return L;
 }
+const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h1.5v-8H10zm3.5 0v8H15v-8h-1.5z"/></svg>';
+const trashBtn=(act,attr,lab)=>'<button class="ic" data-act="'+act+'" '+attr+' aria-label="'+lab+'" title="'+lab+'">'+TRASH+'</button>';
 function hiitEditor(key,j){
   const fld=(lab,html)=>'<label class="f">'+lab+html+'</label>';
   const tm=(g,gi,f,v)=>'<input type="text" inputmode="numeric" placeholder="mm:ss" data-g="'+gi+'" data-f="'+f+'" value="'+(v?mmssIn(v):'')+'">';
@@ -515,10 +521,10 @@ function hiitEditor(key,j){
   return '<div class="ed" data-key="'+key+'" data-sp="hiit"><label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>'+
   '<label class="f chk wait"><input type="checkbox" data-f="warmup"'+(j.warmup!==false?' checked':'')+'><span>Echauffement 5 min</span></label>'+
   '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause <small>après l’échauffement, la montre attend un appui</small></span></label>'+
-  (j.groupes||[]).map((g,gi)=>'<div class="blk">'+
+  (j.groupes||[]).map((g,gi)=>'<div class="blk"><div class="bh"><b>Partie '+(gi+1)+'</b>'+trashBtn('delGroupe','data-g="'+gi+'"','Supprimer la partie')+'</div>'+
     (gi>0?'<label class="f chk wait"><input type="checkbox" data-g="'+gi+'" data-f="pause"'+(g.pause?' checked':'')+'><span>⏸ Pause avant cette partie <small>la montre attend un appui</small></span></label>':'')+
     '<div class="rep">'+fld('Blocs',nb(gi,'sets',g.sets))+fld('Répétitions',nb(gi,'n',g.n))+'</div>'+
-    '<div class="rep">'+fld('Effort',tm(g,gi,'eff',g.eff))+fld('Récup',tm(g,gi,'rec',g.rec))+'<div class="f" style="justify-content:flex-end"><button class="ghost" data-act="delGroupe" data-g="'+gi+'">Supprimer</button></div></div>'+
+    '<div class="rep">'+fld('Effort',tm(g,gi,'eff',g.eff))+fld('Récup',tm(g,gi,'rec',g.rec))+'</div>'+
   '</div>').join('')+
   '<div class="row"><button class="ghost" data-act="addGroupe">+ Partie</button><button class="pri" data-act="ok">Valider</button><button class="ghost" data-act="cancel">Annuler</button>'+(key.startsWith('L|')?'<button class="danger" data-act="delSeance">Supprimer la séance</button>':'')+'</div></div>';
 }
@@ -538,13 +544,13 @@ function editor(key,j,sp){
       '<label class="f chk"><input type="checkbox"'+a+' data-f="eq"'+(s.eq?' checked':'')+'><span>= effort</span></label>';};
   return '<div class="ed" data-key="'+key+'" data-sp="'+sp+'"><label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>'+
   '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause <small>après l’échauffement, la montre attend un appui</small></span></label>'+
-  j.blocs.map((b,bi)=>'<div class="blk"><div class="rep">'+
+  j.blocs.map((b,bi)=>'<div class="blk"><div class="bh"><b>Bloc '+(bi+1)+'</b>'+trashBtn('delBloc','data-b="'+bi+'"','Supprimer le bloc')+'</div><div class="rep">'+
       fld('Répétitions','<input type="number" inputmode="numeric" min="1" data-b="'+bi+'" data-f="n" value="'+(b.n||1)+'">')+
       fld('Séries','<input type="number" inputmode="numeric" min="1" data-b="'+bi+'" data-f="sets" value="'+(b.sets||1)+'">')+
       fld('Entre séries','<input type="text" inputmode="numeric" placeholder="mm:ss" data-b="'+bi+'" data-f="rest" value="'+(b.rest?mmssIn(b.rest):'')+'">')+'</div>'+
     b.steps.map((s,si)=>{const a=' data-b="'+bi+'" data-s="'+si+'"';
       return '<div class="step"><div class="fs">'+fld('Type','<select'+a+' data-f="k">'+opt(s.k)+'</select>')+champs(s,a)+'</div><button class="x ghost" data-act="delStep"'+a+' aria-label="Supprimer l’étape">✕</button></div>'}).join('')+
-    '<div class="row"><button class="ghost" data-act="addStep" data-b="'+bi+'">+ Étape</button><button class="ghost" data-act="delBloc" data-b="'+bi+'">Supprimer le bloc</button></div></div>').join('')+
+    '<div class="row"><button class="ghost" data-act="addStep" data-b="'+bi+'">+ Étape</button></div></div>').join('')+
   '<div class="row"><button class="ghost" data-act="addBloc">+ Bloc</button><button class="pri" data-act="ok">Valider</button><button class="ghost" data-act="cancel">Annuler</button>'+(key.startsWith('L|')?'<button class="danger" data-act="delSeance">Supprimer la séance</button>':'')+'</div></div>';
 }
 document.querySelector('main').addEventListener('input',e=>{
