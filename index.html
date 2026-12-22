@@ -466,7 +466,7 @@ function expand(j){
 const curPlan=()=>S.plans[S.planId]||S.plans[Object.keys(S.plans).sort()[0]]||null;
 function dataFiles(){
   return{
-    'data/config.json':JSON.stringify({vma:S.vma,hiitCd:S.hiitCd,hiitPlan:S.hplanId,actif:S.actif,planId:S.planId,plans:Object.keys(S.plans).sort()}),
+    'data/config.json':JSON.stringify({vma:S.vma,hiitCd:S.hiitCd,hiitPlan:S.hplanId,actif:actifClean(),planId:S.planId,plans:Object.keys(S.plans).sort()}),
     'data/libres.json':JSON.stringify(S.libres,null,1),
     'data/traces.json':JSON.stringify(S.traces.map(t=>({id:t.id,nom:t.nom,km:t.km,n:t.n,montre:!!t.montre,ajoute:t.ajoute})),null,1),
     ...Object.fromEntries(Object.values(S.plans).map(p=>['data/plans/'+p.id+'.json',JSON.stringify(p)]))
@@ -512,6 +512,8 @@ function actifOf(sp){
   if(sp!=='hiit'&&a.trace&&traceOpts().some(x=>x.id===a.trace))r.trace=a.trace;   // pas de navigation en HIIT
   return r;
 }
+// choix « au lancement » sans les sports vides (même état = même fichier)
+function actifClean(){const r={};for(const[sp,a]of Object.entries(S.actif||{}))if(a&&(a.seance||a.trace))r[sp]=a;return r}
 function renderActif(sp){
   if(!sp){SPORTS.forEach(renderActif);return}
   const a=actifOf(sp),sel=(f,list,none)=>'<select data-actif="'+sp+'" data-f="'+f+'"><option value="">'+none+'</option>'+
@@ -559,9 +561,19 @@ function need(){
   openDlg();setEtat('Pour modifier, ajoute d’abord ta clé GitHub.','err');return false;
 }
 // Une modification de plus : elle attend le bouton « Envoyer vers la montre ».
+// On compare l'état à celui déjà envoyé : défaire une modification (cocher puis décocher)
+// la retire du compte, au lieu d'en ajouter une.
+const stateSig=()=>JSON.stringify(dataFiles())+'|'+Object.keys(S.extra).sort().join(',');
+function markBase(){S.base=stateSig();S.hist=[]}
 function mark(msg,extra){
-  S.dirty.push(msg);Object.assign(S.extra,extra||{});
-  renderSend();setEtat(S.dirty.length+' modification'+(S.dirty.length>1?'s':'')+' à envoyer');
+  Object.assign(S.extra,extra||{});
+  const sig=stateSig();S.hist=S.hist||[];
+  if(sig===S.base){S.dirty=[];S.hist=[]}
+  else{const i=S.hist.indexOf(sig);
+    if(i>=0){S.dirty.length=i+1;S.hist.length=i+1}   // retour à un état déjà vu
+    else{S.dirty.push(msg);S.hist.push(sig)}}
+  renderSend();
+  setEtat(S.dirty.length?S.dirty.length+' modification'+(S.dirty.length>1?'s':'')+' à envoyer':'Aucune modification à envoyer','ok');
 }
 function renderSend(){$('send').disabled=!S.dirty.length||!TOKEN;$('nb').textContent=S.dirty.length}
 let envoi=false,veille=0;
@@ -573,6 +585,7 @@ async function send(msg){
     const{f,idx}=watchFiles();
     const changed=await commit({...dataFiles(),...S.extra,...f},msg||(S.dirty.slice(0,6).join(' ; ')+(S.dirty.length>6?' …':'')));
     S.oldIdx=idx;S.dirty.splice(0,n);S.extra={};
+    if(!S.dirty.length)markBase();else (S.hist||[]).splice(0,n);
     if(!changed)setEtat('Rien à changer : la montre est déjà à jour.','ok');
     else{setEtat('Envoyé. Publication en cours…');suivre(idx.maj)}
   }catch(e){setEtat(errTxt(e),'err')}
@@ -924,7 +937,7 @@ $('maj').addEventListener('click',async()=>{
   if(!need())return;
   if(S.dirty.length&&!confirm('Envoyer aussi les modifications en attente ?'))return;
   $('dlg').close();
-  if(!S.dirty.length)S.dirty.push('Mise à jour des fichiers de la montre');
+  if(!S.dirty.length){S.dirty.push('Mise à jour des fichiers de la montre');(S.hist=S.hist||[]).push('')}
   send();
 });
 $('zip').addEventListener('click',async()=>{
@@ -971,6 +984,7 @@ async function load(){
   if(cfg?.hiitPlan&&HPLANS[cfg.hiitPlan])S.hplanId=cfg.hiitPlan;
   S.actif=cfg?.actif||{};
   S.loaded=true;$('vma').value=S.vma??'';
+  if(!S.dirty.length)markBase();
   renderPlan();renderLibres();renderTraces();
 }
 renderConn();renderPlan();renderLibres();renderTraces();
