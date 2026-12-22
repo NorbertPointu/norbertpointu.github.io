@@ -97,7 +97,13 @@ main{max-width:1100px;margin:auto;padding:18px 16px 60px}
 button.ic{width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--line2);border-radius:12px;color:#ff6b6b;flex:none}
 button.ic svg{width:20px;height:20px;fill:currentColor}
 button.ic:hover{background:rgba(255,107,107,.12)}
-.dh button.ic.chk{margin-left:auto;color:var(--mut)}
+.dh{align-items:center}
+.dh h3{flex:1;min-width:0;margin:0}
+.dh button.ic.chev{border:none;width:36px;color:var(--mut);margin-left:-8px}
+.dh button.ic.chev svg{width:26px;height:26px;transition:transform .15s}
+.dh button.ic.chev.on svg{transform:rotate(90deg)}
+.dh button.ic.chev:hover{background:transparent;color:var(--ink)}
+.dh button.ic.chk{color:var(--mut)}
 .dh button.ic.chk+button.ic{margin-left:0}
 .dh button.ic.chk.on{color:#4ade80;border-color:#4ade80;background:rgba(74,222,128,.12)}
 .dh button.ic.chk:hover{background:rgba(74,222,128,.12)}
@@ -105,13 +111,13 @@ button.ic:hover{background:rgba(255,107,107,.12)}
 .card.actif{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card.actif h3{grid-column:1/-1;margin:0;font-size:16px}
 .card.actif select{width:100%}
+.card.actif.one{grid-template-columns:1fr}
 @media(max-width:600px){.card.actif{grid-template-columns:1fr}}
 .rep4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .rep4 input{padding:0 8px;text-align:center}
 .two{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px}
 .two .f.chk{white-space:nowrap;padding:8px 12px}
 .dh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.dh h3{min-width:0;margin-top:8px}
 .ed .row:last-child{flex-wrap:nowrap}
 .ed .row:last-child{align-items:center}
 .ed .row:last-child>button:not(.ic){flex:1 1 auto;min-width:0;padding:0 10px;white-space:nowrap}
@@ -139,7 +145,10 @@ button.ic:hover{background:rgba(255,107,107,.12)}
 /* ---------- traces ---------- */
 label.file{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;background:var(--route);color:#04121f;font-weight:700;cursor:pointer}
 label.file input{position:absolute;opacity:0;width:1px;height:1px}
-.tr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
+.trb{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
+.trb svg{width:96px;height:96px;background:var(--bg2);border-radius:12px;border:1px solid var(--line)}
+.trb .info{font-size:15px;color:var(--mut);line-height:1.5}
+.addrow label.file{width:100%}
 .tr svg{width:96px;height:96px;background:var(--bg2);border-radius:12px;border:1px solid var(--line)}
 .tr .nm{width:100%;font-weight:600}
 .tr .info{font-size:14px;color:var(--mut);margin:6px 0 8px}
@@ -237,9 +246,10 @@ dialog input#tok{width:100%}
 
 <div class="panel" id="p-route" role="tabpanel" hidden>
   <section>
-    <div class="sh"><h2>Mes traces GPX</h2><label class="file">+ Ajouter des GPX<input id="gpx" type="file" accept=".gpx,application/gpx+xml" multiple></label></div>
-    <p class="note" style="margin:0 0 12px">Seuls les points parfaitement alignés sont retirés. Pour la montre, chaque trace est découpée en fichiers de 1 000 points.</p>
+    <div class="sh"><h2>Mes routes</h2></div>
     <div class="grid" id="trList"></div>
+    <div class="row addrow"><label class="file">+ Ajouter des GPX<input id="gpx" type="file" accept=".gpx,application/gpx+xml" multiple></label></div>
+    <p class="note" style="margin:10px 0 0">La case verte = route envoyée sur la montre. Toucher une route la déplie ; la toucher à nouveau permet de la renommer.</p>
   </section>
 </div>
 </main>
@@ -286,7 +296,7 @@ const SPORTS=['course','velo','hiit'],SPN={course:'course',velo:'vélo',hiit:'HI
 
 // Plans HIIT : chaque séance HIIT porte sa partie (W1, W2…) ; sans partie = W1.
 const HPLANS={'90d':{nom:'90 days full workout',parties:['W1','W2','W3']}};
-const S={actif:{},hplanId:'90d',hsem:localStorage.getItem('hiitSem')||'W1',libres:{course:[],velo:[],hiit:[]},vma:null,hiitCd:true,planId:null,sem:+(localStorage.getItem('gpxSem')||1),plans:{},traces:[],pts:{},oldIdx:null,edit:{},loaded:false,
+const S={unfold:new Set(),trUn:new Set(),trEd:null,actif:{},hplanId:'90d',hsem:localStorage.getItem('hiitSem')||'W1',libres:{course:[],velo:[],hiit:[]},vma:null,hiitCd:true,planId:null,sem:+(localStorage.getItem('gpxSem')||1),plans:{},traces:[],pts:{},oldIdx:null,edit:{},loaded:false,
   dirty:[],extra:{}};   // dirty : modifications pas encore envoyées ; extra : fichiers à écrire (null = supprimer)
 
 function setEtat(t,cls){const e=$('etat');e.textContent=t||'';e.className=cls||''}
@@ -499,7 +509,7 @@ const traceOpts=()=>S.traces.filter(t=>t.montre&&S.pts[t.id]).map(t=>({id:t.id,t
 function actifOf(sp){
   const a=S.actif[sp]||{},r={};
   if(a.seance&&seanceOpts(sp).some(x=>x.id===a.seance))r.seance=a.seance;
-  if(a.trace&&traceOpts().some(x=>x.id===a.trace))r.trace=a.trace;
+  if(sp!=='hiit'&&a.trace&&traceOpts().some(x=>x.id===a.trace))r.trace=a.trace;   // pas de navigation en HIIT
   return r;
 }
 function renderActif(sp){
@@ -508,7 +518,8 @@ function renderActif(sp){
     list.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===a[f]?' selected':'')+'>'+esc(x.titre)+'</option>').join('')+'</select>';
   $('act-'+sp).innerHTML='<h3>Au lancement sur la montre</h3>'+
     '<label class="f">Séance'+sel('seance',seanceOpts(sp),'Aucune')+'</label>'+
-    '<label class="f">Route'+sel('trace',traceOpts(),'Aucune')+'</label>';
+    (sp==='hiit'?'':'<label class="f">Route'+sel('trace',traceOpts(),'Aucune')+'</label>');
+  $('act-'+sp).classList.toggle('one',sp==='hiit');
 }
 document.querySelector('main').addEventListener('change',e=>{
   const el=e.target.closest('select[data-actif]');if(!el)return;
@@ -636,6 +647,9 @@ function actifBtn(key){
   const on=actifOf(keySport(key)).seance===watchIdOf(key),lab=on?'En cours sur la montre':'Mettre en cours sur la montre';
   return '<button class="ic chk'+(on?' on':'')+'" data-act="actif" data-key="'+key+'" aria-pressed="'+on+'" aria-label="'+lab+'" title="'+lab+'">'+(on?CHK_ON:CHK_OFF)+'</button>';
 }
+// Flèche plier / déplier (les cartes sont repliées par défaut).
+const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.4 7.2 6.8 12.4 12l-5.2 5.2 1.4 1.4 6.6-6.6z"/></svg>';
+const chevBtn=(act,attr,on)=>'<button class="ic chev'+(on?' on':'')+'" data-act="'+act+'" '+attr+' aria-expanded="'+on+'" aria-label="'+(on?'Replier':'Déplier')+'">'+CHEV+'</button>';
 const trashBtn=(act,attr,lab)=>'<button class="ic" data-act="'+act+'" '+attr+' aria-label="'+lab+'" title="'+lab+'">'+TRASH+'</button>';
 function hiitEditor(key,j){
   const fld=(lab,html)=>'<label class="f">'+lab+html+'</label>';
@@ -704,10 +718,10 @@ document.querySelector('main').addEventListener('input',e=>{
 });
 function card(key,j,sp,kicker){
   const ed=S.edit[key];
-  return '<div class="day'+(ed?' open':' tap')+'"'+(ed?'':' data-open="'+key+'" role="button" tabindex="0" aria-label="Modifier '+esc(j.titre||'la séance')+'"')+'>'+(kicker?'<div class="k">'+kicker+'</div>':'')+(ed?'':true
-      ?'<div class="dh"><h3>'+esc(j.titre||'Séance')+'</h3>'+actifBtn(key)+trashBtn('delSeance','data-key="'+key+'"','Supprimer la séance')+'</div>'   // séance libre : poubelle sur la carte
+  return '<div class="day'+(ed?' open':' tap')+'"'+(ed?'':' data-open="'+key+'" role="button" tabindex="0" aria-label="'+(S.unfold.has(key)?'Modifier ':'Déplier ')+esc(j.titre||'la séance')+'"')+'>'+(kicker?'<div class="k">'+kicker+'</div>':'')+(ed?'':true
+      ?'<div class="dh">'+chevBtn('fold','data-key="'+key+'"',S.unfold.has(key))+'<h3>'+esc(j.titre||'Séance')+'</h3>'+actifBtn(key)+trashBtn('delSeance','data-key="'+key+'"','Supprimer la séance')+'</div>'   // séance libre : poubelle sur la carte
       :'<h3>'+esc(j.titre||'Séance')+'</h3>')+
-    (ed?editor(key,ed,sp):'<ol>'+recapLines(j,sp).join('')+'</ol>')+'</div>';
+    (ed?editor(key,ed,sp):S.unfold.has(key)?'<ol>'+recapLines(j,sp).join('')+'</ol>':'')+'</div>';
 }
 // clés : P|plan|semaine|jour ou L|sport|index
 const getJ=key=>{const k=key.split('|');return k[0]==='P'?S.plans[k[1]].semaines[k[2]].jours[k[3]]:S.libres[k[1]][+k[2]]};
@@ -728,8 +742,12 @@ document.querySelector('main').addEventListener('click',e=>{
   }
   // toucher la carte d'une séance l'ouvre (plus de bouton « Modifier ») ; pas pendant un défilement
   const tap=!e.target.closest('button,input,select,a')&&!scrolling()&&e.target.closest('.day[data-open]');
-  const bt=tap?{dataset:{act:'edit',key:tap.dataset.open},closest:()=>null}:e.target.closest('button[data-act]');if(!bt)return;
+  const bt=tap?{dataset:{act:S.unfold.has(tap.dataset.open)?'edit':'fold',key:tap.dataset.open},closest:()=>null}:e.target.closest('button[data-act]');if(!bt)return;
   const act=bt.dataset.act,box=bt.closest('.ed'),key=bt.dataset.key||box?.dataset.key;
+  if(act==='fold'&&key){
+    if(S.unfold.has(key))S.unfold.delete(key);else S.unfold.add(key);
+    if(key.startsWith('P|'))renderPlan();else renderLibres(keySport(key));return;
+  }
   if(act==='actif'&&key){
     if(!need())return;
     const sp=keySport(key),id=watchIdOf(key),a=S.actif[sp]=actifOf(sp);
@@ -863,22 +881,38 @@ function preview(flat){
 function renderTraces(){
   renderActif();
   const L=S.traces;
-  $('trList').innerHTML=L.length?L.map(t=>{const m=Math.max(1,Math.ceil(t.n/CHW));
-    return '<div class="card tr" data-id="'+esc(t.id)+'"><svg viewBox="0 0 96 96" aria-hidden="true">'+preview(S.pts[t.id])+'</svg><div><input class="nm" data-f="nom" value="'+esc(t.nom)+'" aria-label="Nom de la trace"><div class="info">'+esc(t.km)+' km · '+esc(t.n)+' points · '+m+' fichier'+(m>1?'s':'')+' montre</div><div class="row"><label class="f chk"><input type="checkbox" data-f="montre"'+(t.montre?' checked':'')+'><span>Sur la montre</span></label><button class="danger" data-act="del">Supprimer</button></div></div></div>'}).join('')
-  :'<div class="empty">'+(S.loaded?'Aucune trace. Ajoute un fichier GPX.':'Chargement…')+'</div>';
+  $('trList').innerHTML=L.length?L.map(t=>{const m=Math.max(1,Math.ceil(t.n/CHW)),id=esc(t.id),un=S.trUn.has(t.id),ed=S.trEd===t.id;
+    const lab=t.montre?'Sur la montre':'Pas sur la montre';
+    return '<div class="day tr2'+(ed?' open':' tap')+'" data-tr="'+id+'"'+(ed?'':' role="button" tabindex="0"')+'>'+
+      '<div class="dh">'+chevBtn('trFold','data-tr-id="'+id+'"',un||ed)+'<h3>'+esc(t.nom)+'</h3>'+
+      '<button class="ic chk'+(t.montre?' on':'')+'" data-act="trMontre" data-tr-id="'+id+'" aria-pressed="'+!!t.montre+'" aria-label="'+lab+'" title="'+lab+'">'+(t.montre?CHK_ON:CHK_OFF)+'</button>'+
+      trashBtn('trDel','data-tr-id="'+id+'"','Supprimer la route')+'</div>'+
+      (ed?'<div class="ed"><label class="f ttl">Nom<input data-f="trNom" value="'+esc(t.nom)+'"></label><div class="row"><button class="pri" data-act="trOk" data-tr-id="'+id+'">Valider</button><button class="ghost" data-act="trCancel" data-tr-id="'+id+'">Annuler</button></div></div>':'')+
+      (un||ed?'<div class="trb"><svg viewBox="0 0 96 96" aria-hidden="true">'+preview(S.pts[t.id])+'</svg><div class="info">'+esc(t.km)+' km<br>'+esc(t.n)+' points<br>'+m+' fichier'+(m>1?'s':'')+' montre</div></div>':'')+
+      '</div>'}).join('')
+  :'<div class="empty">'+(S.loaded?'Aucune route. Ajoute un fichier GPX.':'Chargement…')+'</div>';
 }
-$('trList').addEventListener('change',e=>{
-  const el=e.target,id=el.closest('.tr')?.dataset.id,t=S.traces.find(x=>x.id===id);if(!t)return;
-  if(!need()){renderTraces();return}
-  if(el.dataset.f==='montre')t.montre=el.checked;else t.nom=el.value.trim().slice(0,60)||t.nom;
-  mark('Trace « '+t.nom+' » modifiée');
-});
 $('trList').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-act=del]');if(!b||!need())return;
-  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Confirmer';return}
-  const id=b.closest('.tr').dataset.id,t=S.traces.find(x=>x.id===id);
-  S.traces=S.traces.filter(x=>x.id!==id);renderTraces();
-  mark('Trace « '+(t?.nom||id)+' » supprimée',{['data/traces/'+id+'.json']:null});
+  const b=e.target.closest('button[data-act]');
+  const card=e.target.closest('.day[data-tr]');if(!card)return;
+  const id=card.dataset.tr,t=S.traces.find(x=>x.id===id);if(!t)return;
+  let act=b?b.dataset.act:null;
+  if(!b){if(e.target.closest('input')||scrolling()||S.trEd===id)return;act=S.trUn.has(id)?'trEdit':'trFold'}
+  if(act==='trFold'){if(S.trUn.has(id))S.trUn.delete(id);else S.trUn.add(id);if(S.trEd===id)S.trEd=null;renderTraces();return}
+  if(act==='trCancel'){S.trEd=null;renderTraces();return}
+  if(!need())return;
+  if(act==='trEdit'){S.trEd=id;renderTraces();card.parentNode.querySelector('[data-f=trNom]')?.focus();return}
+  if(act==='trOk'){const v=card.querySelector('[data-f=trNom]').value.trim().slice(0,60);S.trEd=null;
+    if(v&&v!==t.nom){t.nom=v;mark('Route « '+t.nom+' » renommée')}renderTraces();return}
+  if(act==='trMontre'){t.montre=!t.montre;renderTraces();mark('Route « '+t.nom+' » '+(t.montre?'sur la montre':'retirée de la montre'));return}
+  if(act==='trDel'){
+    if(!confirm('Supprimer la route « '+t.nom+' » ?'))return;
+    S.traces=S.traces.filter(x=>x.id!==id);S.trUn.delete(id);renderTraces();
+    mark('Route « '+t.nom+' » supprimée',{['data/traces/'+id+'.json']:null});
+  }
+});
+$('trList').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('[data-f=trNom]')){e.preventDefault();e.target.closest('.day').querySelector('[data-act=trOk]').click()}
 });
 
 /* ---------- réglages ---------- */
