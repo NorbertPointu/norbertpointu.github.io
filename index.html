@@ -139,6 +139,8 @@ dialog input#tok{width:100%}
   main{padding-top:14px}
   .vma input{width:110px}
   .card,.day{padding:14px}
+  body.kb nav.tabs{display:none}
+  body.kb{padding-bottom:var(--safe-b)}
 }
 @media (min-width:721px){#send .sm{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -475,6 +477,10 @@ function showTab(t){
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);
 }
+// iPhone : pendant la saisie, la barre du bas remonterait au-dessus du clavier et cacherait les champs.
+const isText=e=>e&&e.matches&&e.matches('input:not([type=checkbox]):not([type=file]),select,textarea');
+addEventListener('focusin',e=>{if(isText(e.target))document.body.classList.add('kb')});
+addEventListener('focusout',()=>setTimeout(()=>{if(!isText(document.activeElement))document.body.classList.remove('kb')},50));
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showTab(b.dataset.t);scrollTo({top:0})}});
 showTab(['course','velo','hiit','route'].includes(localStorage.getItem('msTab'))?localStorage.getItem('msTab'):'course');
 
@@ -499,7 +505,7 @@ function hiitEditor(key,j){
   '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause <small>après l’échauffement, la montre attend un appui</small></span></label>'+
   (j.groupes||[]).map((g,gi)=>'<div class="blk">'+
     (gi>0?'<label class="f chk wait"><input type="checkbox" data-g="'+gi+'" data-f="pause"'+(g.pause?' checked':'')+'><span>⏸ Pause avant cette partie <small>la montre attend un appui</small></span></label>':'')+
-    '<div class="rep">'+fld('Blocs',nb(gi,'sets',g.sets))+fld('Repos en plus entre blocs',tm(g,gi,'rest',g.rest))+fld('Répétitions',nb(gi,'n',g.n))+'</div>'+
+    '<div class="rep">'+fld('Blocs',nb(gi,'sets',g.sets))+fld('Répétitions',nb(gi,'n',g.n))+'</div>'+
     '<div class="rep">'+fld('Effort',tm(g,gi,'eff',g.eff))+fld('Récup',tm(g,gi,'rec',g.rec))+'<div class="f" style="justify-content:flex-end"><button class="ghost" data-act="delGroupe" data-g="'+gi+'">Supprimer</button></div></div>'+
   '</div>').join('')+
   '<div class="row"><button class="ghost" data-act="addGroupe">+ Partie</button><button class="pri" data-act="ok">Valider</button><button class="ghost" data-act="cancel">Annuler</button>'+(key.startsWith('L|')?'<button class="danger" data-act="delSeance">Supprimer la séance</button>':'')+'</div></div>';
