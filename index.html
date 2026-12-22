@@ -214,7 +214,12 @@ dialog input#tok{width:100%}
     <label class="f chk"><input type="checkbox" id="hiitCd" checked><span>Décompte 3 s <small>bip et vibration forte avant le début et la fin de l’échauffement et de chaque série (réglable aussi sur la montre : HIIT › Options › Paramètres)</small></span></label>
   </section>
   <section>
-    <div class="sh"><h2>Séances HIIT</h2><button class="pri" data-add="hiit">+ Nouvelle séance</button></div>
+    <div class="sh"><h2>Plan d’entraînement</h2></div>
+    <div class="bar"><select id="hplanSel" aria-label="Plan HIIT"></select></div>
+    <div class="weeks" id="hweeks"></div>
+  </section>
+  <section>
+    <div class="sh"><h2 id="hiitTitre">Séances HIIT</h2><button class="pri" data-add="hiit">+ Nouvelle séance</button></div>
     <div class="grid" id="lib-hiit"></div>
   </section>
 </div>
@@ -268,7 +273,9 @@ let TOKEN=localStorage.getItem('gpxToken')||'';
 const CHW=1000; // points par fichier pour la montre (au-delà la Venu 2 Plus refuse le fichier)
 const SPORTS=['course','velo','hiit'],SPN={course:'course',velo:'vélo',hiit:'HIIT'};
 
-const S={libres:{course:[],velo:[],hiit:[]},vma:null,hiitCd:true,planId:null,sem:+(localStorage.getItem('gpxSem')||1),plans:{},traces:[],pts:{},oldIdx:null,edit:{},loaded:false,
+// Plans HIIT : chaque séance HIIT porte sa partie (W1, W2…) ; sans partie = W1.
+const HPLANS={'90d':{nom:'90 days full workout',parties:['W1','W2','W3']}};
+const S={hplanId:'90d',hsem:localStorage.getItem('hiitSem')||'W1',libres:{course:[],velo:[],hiit:[]},vma:null,hiitCd:true,planId:null,sem:+(localStorage.getItem('gpxSem')||1),plans:{},traces:[],pts:{},oldIdx:null,edit:{},loaded:false,
   dirty:[],extra:{}};   // dirty : modifications pas encore envoyées ; extra : fichiers à écrire (null = supprimer)
 
 function setEtat(t,cls){const e=$('etat');e.textContent=t||'';e.className=cls||''}
@@ -438,7 +445,7 @@ function expand(j){
 const curPlan=()=>S.plans[S.planId]||S.plans[Object.keys(S.plans).sort()[0]]||null;
 function dataFiles(){
   return{
-    'data/config.json':JSON.stringify({vma:S.vma,hiitCd:S.hiitCd,planId:S.planId,plans:Object.keys(S.plans).sort()}),
+    'data/config.json':JSON.stringify({vma:S.vma,hiitCd:S.hiitCd,hiitPlan:S.hplanId,planId:S.planId,plans:Object.keys(S.plans).sort()}),
     'data/libres.json':JSON.stringify(S.libres,null,1),
     'data/traces.json':JSON.stringify(S.traces.map(t=>({id:t.id,nom:t.nom,km:t.km,n:t.n,montre:!!t.montre,ajoute:t.ajoute})),null,1),
     ...Object.fromEntries(Object.values(S.plans).map(p=>['data/plans/'+p.id+'.json',JSON.stringify(p)]))
@@ -631,7 +638,7 @@ document.querySelector('main').addEventListener('click',e=>{
   if(add){
     if(!need())return;
     const sp=add.dataset.add,list=S.libres[sp]=S.libres[sp]||[],id=Date.now().toString(36);
-    const j=sp==='hiit'?{id,titre:'HIIT',groupes:[hiitNew()]}
+    const j=sp==='hiit'?{id,titre:S.hsem+' HIIT',partie:S.hsem,groupes:[hiitNew()]}
       :sp==='velo'?{id,titre:'Vélo 5 × 3 min',blocs:[{n:1,steps:[{k:'footing',t:900}]},{n:5,steps:[{k:'effort',t:180,kmh:32},{k:'recup',t:120}]},{n:1,steps:[{k:'course',t:600}]}]}
       :{id,titre:'Fractionné 10 × 200 m',blocs:[{n:1,steps:[{k:'footing',t:1200}]},{n:10,steps:[{k:'effort',d:200,v:100},{k:'recup',eq:true}]},{n:1,steps:[{k:'footing',t:600}]}]};
     list.push(j);
@@ -693,12 +700,27 @@ $('vma').addEventListener('change',e=>{
 });
 
 /* ---------- séances libres (course, vélo, HIIT) ---------- */
+const partieOf=j=>j.partie||'W1';
+function renderHPlan(){
+  const P=HPLANS[S.hplanId]||HPLANS['90d'];
+  if(!P.parties.includes(S.hsem))S.hsem=P.parties[0];
+  $('hplanSel').innerHTML=Object.entries(HPLANS).map(([id,p])=>'<option value="'+id+'"'+(id===S.hplanId?' selected':'')+'>'+esc(p.nom)+'</option>').join('');
+  $('hweeks').innerHTML=P.parties.map(w=>'<button class="'+(w===S.hsem?'on':'')+'" data-w="'+w+'" aria-label="Partie '+w+'">'+w+'</button>').join('');
+  $('hiitTitre').textContent='Séances '+S.hsem;
+}
 function renderLibres(sp){
   if(!sp){SPORTS.forEach(renderLibres);return}
   const list=S.libres[sp]||[];
-  $('lib-'+sp).innerHTML=list.length?list.map((j,i)=>card('L|'+sp+'|'+i,j,sp)).join('')
-    :'<div class="empty">'+(S.loaded?'Aucune séance '+SPN[sp]+'. Touche « + Nouvelle séance ».':'Chargement…')+'</div>';
+  const items=list.map((j,i)=>[j,i]).filter(([j])=>sp!=='hiit'||partieOf(j)===S.hsem);
+  if(sp==='hiit')renderHPlan();
+  $('lib-'+sp).innerHTML=items.length?items.map(([j,i])=>card('L|'+sp+'|'+i,j,sp)).join('')
+    :'<div class="empty">'+(S.loaded?'Aucune séance '+(sp==='hiit'?'en '+S.hsem:SPN[sp])+'. Touche « + Nouvelle séance ».':'Chargement…')+'</div>';
 }
+$('hweeks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.hsem=b.dataset.w;localStorage.setItem('hiitSem',S.hsem);renderLibres('hiit')});
+$('hplanSel').addEventListener('change',e=>{
+  if(!need()){e.target.value=S.hplanId;return}
+  S.hplanId=e.target.value;S.hsem=HPLANS[S.hplanId].parties[0];renderLibres('hiit');mark('Plan HIIT choisi');
+});
 
 /* ---------- traces ---------- */
 function hav(a,b,c,d){const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
@@ -816,6 +838,7 @@ async function load(){
   await Promise.all(S.traces.map(async t=>{if(!S.pts[t.id]){const d=await getFile('data/traces/'+t.id+'.json').catch(()=>null);if(d)S.pts[t.id]=d.pts}}));
   S.libres={course:lib?.course||[],velo:lib?.velo||[],hiit:lib?.hiit||[]};
   S.hiitCd=cfg?.hiitCd!==false;$('hiitCd').checked=S.hiitCd;
+  if(cfg?.hiitPlan&&HPLANS[cfg.hiitPlan])S.hplanId=cfg.hiitPlan;
   S.loaded=true;$('vma').value=S.vma??'';
   renderPlan();renderLibres();renderTraces();
 }
