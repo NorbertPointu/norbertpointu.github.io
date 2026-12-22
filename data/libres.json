@@ -1,0 +1,79 @@
+{
+ "course": [],
+ "velo": [],
+ "hiit": [
+  {
+   "id": "w1j1",
+   "titre": "W1J1 5×5 30/30",
+   "groupes": [
+    {
+     "sets": 5,
+     "rest": 60,
+     "n": 5,
+     "eff": 30,
+     "rec": 30
+    }
+   ]
+  },
+  {
+   "id": "w1j2",
+   "titre": "W1J2 3×8 35/25",
+   "groupes": [
+    {
+     "sets": 3,
+     "rest": 60,
+     "n": 8,
+     "eff": 35,
+     "rec": 25
+    }
+   ]
+  },
+  {
+   "id": "w1j3",
+   "titre": "W1J3 5×6 30/20",
+   "groupes": [
+    {
+     "sets": 5,
+     "rest": 60,
+     "n": 6,
+     "eff": 30,
+     "rec": 20
+    }
+   ]
+  },
+  {
+   "id": "w1j4",
+   "titre": "W1J4 2×12 40/20",
+   "groupes": [
+    {
+     "sets": 2,
+     "rest": 60,
+     "n": 12,
+     "eff": 40,
+     "rec": 20
+    }
+   ]
+  },
+  {
+   "id": "w1j5",
+   "titre": "W1J5 2×10 40/20 + 4×2 20/10",
+   "groupes": [
+    {
+     "sets": 2,
+     "rest": 60,
+     "n": 10,
+     "eff": 40,
+     "rec": 20
+    },
+    {
+     "pause": true,
+     "sets": 4,
+     "rest": 60,
+     "n": 2,
+     "eff": 20,
+     "rec": 10
+    }
+   ]
+  }
+ ]
+}
