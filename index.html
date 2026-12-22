@@ -2,126 +2,223 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MySport – traces et séances</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14110f);--ink:light-dark(#141414,#f4efe9);--mut:light-dark(#555,#b9b1a8);--red:#c8442b;--zone:light-dark(#fbeee9,#2a1f1b);--line:light-dark(#e2d6d0,#3d302a);--blue:light-dark(#1d5fa8,#7fb4ec);--ok:light-dark(#0f7a3d,#6fdc9a)}
+:root{
+  color-scheme:dark;
+  --bg:#0b0d10;--bg2:#111419;--card:#161a20;--card2:#1c2129;--line:#262c35;--line2:#323a45;
+  --ink:#f3f5f8;--mut:#9aa4b1;--dim:#6b7480;
+  --run:#ff4d3d;--bike:#2ecc5a;--hiit:#ff8a1f;--route:#3d9bff;
+  --acc:var(--run);--ok:#3ddc84;--err:#ff5a5a;
+  --r:16px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+body[data-tab=velo]{--acc:var(--bike)}body[data-tab=hiit]{--acc:var(--hiit)}body[data-tab=route]{--acc:var(--route)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
-h2{font-size:clamp(28px,5vw,40px)}h3{font-size:24px}
-main{max-width:1100px;margin:auto;padding:0 18px 60px}
-button,input,select,textarea{font:inherit;font-size:19px}
-button{min-height:52px;padding:8px 18px;border-radius:10px;border:2px solid var(--red);background:var(--red);color:#fff;font-weight:600;cursor:pointer}
-button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
-button:disabled{opacity:.6;cursor:wait}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-input,select{min-height:52px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-a{color:var(--blue)}
-section{padding-top:40px}
-.note{color:var(--mut);font-size:16px}
-header{background:var(--red);color:#fff;padding:26px 18px 30px}
-header .in{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:18px 28px;align-items:end;justify-content:space-between}
-header h1{font-size:clamp(34px,7vw,52px)}
-header p{margin:6px 0 0;font-size:19px;opacity:.95}
-.vma{display:flex;gap:10px;align-items:center;font-weight:600;font-size:21px}
-.vma input{width:120px;font-size:24px;font-weight:700;border-color:#fff}
-#etat{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:12px 18px;font-size:19px;font-weight:600;min-height:52px}
-#etat:empty{display:none}
-#etat.ok{color:var(--ok)}#etat.err{color:var(--red)}
-.cle{background:var(--zone);border-radius:14px;padding:20px;margin-top:24px}
-.cle ol{padding-left:26px;margin:10px 0}.cle li{margin:6px 0}
-.cle input{width:100%}
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0}
-.weeks{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.weeks button{min-width:58px;font-size:22px;flex:none}
-.weeks button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
-.day{background:var(--zone);border-radius:14px;padding:18px}
-.day h3{margin-bottom:10px}
-.day ol{margin:0;padding-left:24px}
-.day li{margin:8px 0;font-size:20px}
-.pace{color:var(--red);font-weight:700;white-space:nowrap}
-.ed{margin-top:14px;display:grid;gap:12px}
-.blk{border:2px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--bg)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row input{width:96px}.row input.mmss{width:110px}input.bad{border-color:var(--red);background:var(--zone)}.row select{width:130px}
-.row label{font-size:16px;display:flex;gap:6px;align-items:center}
-.tr{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-top:2px solid var(--line)}
-.tr svg{width:110px;height:110px;background:var(--zone);border-radius:12px}
-.tr .nm{width:100%;font-weight:600;font-size:21px}
-.tr .info{font-size:18px;color:var(--mut);margin:6px 0}
-.chk{display:flex;gap:10px;align-items:center;font-weight:600}
-.chk input{width:30px;height:30px;min-height:0}
-.file{display:inline-flex;align-items:center;min-height:52px;padding:8px 18px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
-.file input{position:absolute;opacity:0;width:1px;height:1px}
-.file:focus-within{outline:3px solid var(--blue);outline-offset:2px}
-.big{font-size:22px;min-height:64px;padding:10px 26px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.01em}
+h2{font-size:22px;font-weight:700}h3{font-size:18px;font-weight:700}
+a{color:var(--route)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s}
+button:hover{border-color:var(--dim)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#0b0d10}
+button.ghost{background:transparent}
+button.danger{color:var(--err);border-color:#4a2427;background:transparent}
+button.danger.sure{background:var(--err);color:#fff;border-color:var(--err)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,label.file:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+input,select{min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:12px;background:var(--bg2);font-size:17px}
+input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--acc)}
+input.bad{border-color:var(--err)}
+.note{color:var(--mut);font-size:15px}
+
+/* ---------- en-tête ---------- */
+header{position:sticky;top:0;z-index:20;background:rgba(11,13,16,.86);backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px);border-bottom:1px solid var(--line);padding:calc(var(--safe-t) + 10px) 16px 10px}
+.hd{max-width:1100px;margin:auto;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;flex:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 200deg,var(--run),var(--hiit),var(--bike),var(--route),var(--run));display:block}
+#etat{flex:1;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#etat.ok{color:var(--ok)}#etat.err{color:var(--err);white-space:normal}
+#send{display:flex;align-items:center;gap:8px;background:var(--ok);border-color:var(--ok);color:#06210f;flex:none}
+#send:disabled{background:var(--card2);border-color:var(--line2);color:var(--mut);opacity:1}
+#send b{background:#06210f;color:var(--ok);border-radius:99px;padding:0 7px;font-size:13px;line-height:20px}
+#send:disabled b{display:none}
+#gear{width:44px;padding:0;flex:none;background:transparent}
+#gear svg{width:22px;height:22px;fill:var(--mut)}
+
+/* ---------- onglets ---------- */
+nav.tabs{max-width:1100px;margin:14px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+nav.tabs button{min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--card);border-color:var(--line);color:var(--mut);font-size:16px}
+nav.tabs button svg{width:22px;height:22px;fill:currentColor;flex:none}
+nav.tabs button[aria-selected=true]{color:#0b0d10;background:var(--c);border-color:var(--c)}
+nav.tabs [data-t=course]{--c:var(--run)}nav.tabs [data-t=velo]{--c:var(--bike)}nav.tabs [data-t=hiit]{--c:var(--hiit)}nav.tabs [data-t=route]{--c:var(--route)}
+
+main{max-width:1100px;margin:auto;padding:18px 16px 60px}
+.panel[hidden]{display:none}
+.panel>section+section{margin-top:28px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sh h2{display:flex;align-items:center;gap:10px}
+.sh h2::before{content:"";width:4px;height:22px;border-radius:4px;background:var(--acc)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.vma{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.vma label{font-weight:600;color:var(--mut)}
+.vma input{width:120px;font-size:30px;font-weight:800;text-align:center;min-height:60px;color:var(--run)}
+.vma .u{font-size:18px;color:var(--mut);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar select{flex:1 1 260px;max-width:100%}
+.weeks{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin:12px 0 4px;scrollbar-width:none}
+.weeks::-webkit-scrollbar{display:none}
+.weeks button{flex:none;min-width:54px;background:var(--card);border-color:var(--line);color:var(--mut)}
+.weeks button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+.day.open{grid-column:1/-1;border-color:var(--acc)}
+.day .k{font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.day ol{margin:0;padding-left:20px;color:#d5dae1}
+.day li{margin:4px 0}
+.day .act{margin-top:auto;display:flex;gap:8px}
+.pace{color:var(--acc);font-weight:700;white-space:nowrap}
+.empty{color:var(--mut);padding:22px;text-align:center;border:1px dashed var(--line2);border-radius:var(--r)}
+
+/* ---------- éditeur ---------- */
+.ed{display:grid;gap:12px}
+.ed .ttl input{width:100%;font-weight:700;font-size:18px}
+.blk{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}
+.blk .rep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
+.f input,.f select{width:100%}
+.step{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:end;padding-top:10px;border-top:1px solid var(--line)}
+.step .fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.step .x{width:44px;padding:0;color:var(--mut)}
+.chk{flex-direction:row;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:15px;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row>button{flex:1 1 auto}
+
+/* ---------- traces ---------- */
+label.file{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;background:var(--route);color:#04121f;font-weight:700;cursor:pointer}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
+.tr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
+.tr svg{width:96px;height:96px;background:var(--bg2);border-radius:12px;border:1px solid var(--line)}
+.tr .nm{width:100%;font-weight:600}
+.tr .info{font-size:14px;color:var(--mut);margin:6px 0 8px}
+.tr .row{align-items:center}
+.tr .chk{min-height:40px}
+
+/* ---------- réglages ---------- */
+dialog{border:1px solid var(--line2);border-radius:20px;background:var(--card);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px)}
+dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+dialog .in{padding:20px;display:grid;gap:16px;overflow:auto}
+dialog h3{font-size:20px}
+dialog ol{margin:0;padding-left:22px;color:#d5dae1}dialog li{margin:4px 0}
+dialog input#tok{width:100%}
+.dh{display:flex;justify-content:space-between;align-items:center}
+
+@media (max-width:720px){
+  body{padding-bottom:calc(76px + var(--safe-b))}
+  .logo span{display:none}
+  #send{padding:0 12px}
+  #send .lg{display:none}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;max-width:none;padding:6px 8px calc(6px + var(--safe-b));gap:4px;background:rgba(17,20,25,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+  nav.tabs button{flex-direction:column;gap:2px;min-height:56px;font-size:11px;background:transparent;border:0;border-radius:12px}
+  nav.tabs button[aria-selected=true]{background:transparent;color:var(--c)}
+  nav.tabs button svg{width:26px;height:26px}
+  main{padding-top:14px}
+  .vma input{width:110px}
+  .card,.day{padding:14px}
+}
+@media (min-width:721px){#send .sm{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body>
-<header><div class="in">
-  <div><h1>MySport</h1><p>Traces et séances (course, vélo, HIIT) pour la montre</p></div>
-  <label class="vma">Ma VMA <input id="vma" type="number" step="0.1" min="8" max="25" inputmode="decimal" placeholder="—"> km/h</label>
+<body data-tab="course">
+<header><div class="hd">
+  <div class="logo"><i aria-hidden="true"></i><span>MySport</span></div>
+  <div id="etat" role="status" aria-live="polite">Chargement…</div>
+  <button id="send" disabled title="Envoyer les modifications vers la montre"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 20v-6l8-2-8-2V4l19 8z"/></svg><span class="lg">Envoyer vers la montre</span><span class="sm">Envoyer</span><b id="nb">0</b></button>
+  <button id="gear" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1L11 21h4l.4-2.7a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
 </div></header>
-<div id="etat" role="status" aria-live="polite">Chargement…</div>
+
+<nav class="tabs" role="tablist" aria-label="Sports">
+  <button role="tab" data-t="course"><svg viewBox="0 -960 960 960"><path d="M520-40v-280l-84-80-40 176-276-56 16-80 192 40 64-324-72 28v136h-80v-188l158-68q35-15 51.5-19.5T480-760q21 0 39 11t29 29l40 64q26 42 71 69.5T760-560v80q-66-2-123-30t-97-78l-24 120 104 96v292h-100ZM620-740q-33 0-56.5-23.5T540-820q0-33 23.5-56.5T620-900q33 0 56.5 23.5T700-820q0 33-23.5 56.5T620-740Z"/></svg>Course</button>
+  <button role="tab" data-t="velo"><svg id="icVelo" viewBox="0 0 24 24"></svg>Vélo</button>
+  <button role="tab" data-t="hiit"><svg id="icHiit" viewBox="0 0 24 24"></svg>HIIT</button>
+  <button role="tab" data-t="route"><svg viewBox="0 0 24 24"><path d="M6 21a3 3 0 1 1 2.83-4H13a2 2 0 0 0 0-4h-2a4 4 0 0 1 0-8h4.17A3 3 0 1 1 15.17 7H11a2 2 0 0 0 0 4h2a4 4 0 0 1 0 8H8.83A3 3 0 0 1 6 21z"/></svg>Route</button>
+</nav>
 
 <main>
-<div class="cle" id="cle" hidden>
-  <h3>Clé GitHub (une seule fois)</h3>
-  <p>Sans clé, le site est en lecture seule. La clé reste dans ce navigateur, sur cet ordinateur.</p>
-  <ol>
-    <li>Ouvre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com › Nouvelle clé (fine-grained token)</a>.</li>
-    <li>Nom : <b>GPX Nav</b>. Expiration : la plus longue proposée.</li>
-    <li>« Repository access » : <b>Only select repositories</b> › <b id="repoNom"></b>.</li>
-    <li>« Permissions » › « Repository permissions » › <b>Contents</b> : <b>Read and write</b>.</li>
-    <li>« Generate token », copie la clé et colle-la ici :</li>
-  </ol>
-  <div class="bar"><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Clé GitHub"><button id="tokOk">Enregistrer la clé</button></div>
+<div class="panel" id="p-course" role="tabpanel">
+  <section>
+    <div class="sh"><h2>Ma VMA</h2></div>
+    <div class="card vma">
+      <label for="vma">Vitesse maximale aérobie</label>
+      <div class="bar"><input id="vma" type="number" step="0.1" min="8" max="25" inputmode="decimal" placeholder="—"><span class="u">km/h</span></div>
+      <span class="note" id="vmaNote">Les allures des séances sont calculées à partir de la VMA.</span>
+    </div>
+  </section>
+  <section>
+    <div class="sh"><h2>Plan d’entraînement</h2><span class="note" id="planInfo"></span></div>
+    <div class="bar"><select id="planSel" aria-label="Plan"></select></div>
+    <div class="weeks" id="weeks"></div>
+    <div class="grid" id="days"></div>
+    <p class="note" id="planVide"></p>
+  </section>
+  <section>
+    <div class="sh"><h2>Mes séances course</h2><button class="pri" data-add="course">+ Nouvelle séance</button></div>
+    <div class="grid" id="lib-course"></div>
+  </section>
 </div>
 
-<section id="plan">
-  <h2>Séances du plan</h2>
-  <div class="bar">
-    <label>Plan <select id="planSel"></select></label>
-    <span id="planInfo" class="note"></span>
-  </div>
-  <div class="weeks" id="weeks"></div>
-  <div class="days" id="days" style="margin-top:16px"></div>
-  <p class="note" id="planVide"></p>
-</section>
+<div class="panel" id="p-velo" role="tabpanel" hidden>
+  <section>
+    <div class="sh"><h2>Séances vélo</h2><button class="pri" data-add="velo">+ Nouvelle séance</button></div>
+    <div class="grid" id="lib-velo"></div>
+  </section>
+</div>
 
-<section id="libres">
-  <h2>Séances vélo et HIIT</h2>
-  <div class="bar" id="libSport" role="group" aria-label="Sport">
-    <button data-sp="velo">Vélo</button><button class="alt" data-sp="hiit">HIIT</button>
-    <span class="note" id="libNote"></span>
-  </div>
-  <div class="days" id="libList"></div>
-  <div class="bar" style="margin-top:12px"><button class="alt" id="libAdd">+ Nouvelle séance</button></div>
-</section>
+<div class="panel" id="p-hiit" role="tabpanel" hidden>
+  <section>
+    <div class="sh"><h2>Séances HIIT</h2><button class="pri" data-add="hiit">+ Nouvelle séance</button></div>
+    <div class="grid" id="lib-hiit"></div>
+  </section>
+</div>
 
-<section id="traces">
-  <h2>Mes traces</h2>
-  <div class="bar">
-    <label class="file">+ Ajouter des fichiers GPX<input id="gpx" type="file" accept=".gpx,application/gpx+xml" multiple></label>
-    <span class="note">Aucune limite de points : seuls les points parfaitement alignés sont retirés. Pour la montre, les traces sont découpées en fichiers de 1 000 points.</span>
-  </div>
-  <div id="trList"></div>
-</section>
-
-<section id="montre">
-  <h2>Montre</h2>
-  <p>Chaque modification est enregistrée tout de suite et la montre la reçoit environ une minute plus tard, au prochain lancement de l’appli. Le bouton ci-dessous recrée tous les fichiers de la montre (utile après un changement de plan fait par Claude).</p>
-  <div class="bar"><button class="big" id="maj">Mettre à jour la montre</button><button class="alt" id="zip">Télécharger les fichiers (.zip)</button></div>
-  <p class="note" id="adr"></p>
-  <p class="note" id="conn"></p>
-</section>
+<div class="panel" id="p-route" role="tabpanel" hidden>
+  <section>
+    <div class="sh"><h2>Mes traces GPX</h2><label class="file">+ Ajouter des GPX<input id="gpx" type="file" accept=".gpx,application/gpx+xml" multiple></label></div>
+    <p class="note" style="margin:0 0 12px">Seuls les points parfaitement alignés sont retirés. Pour la montre, chaque trace est découpée en fichiers de 1 000 points.</p>
+    <div class="grid" id="trList"></div>
+  </section>
+</div>
 </main>
+
+<dialog id="dlg">
+  <div class="in">
+    <div class="dh"><h3>Réglages</h3><button class="ghost" id="dlgClose" aria-label="Fermer">✕</button></div>
+    <div id="cle">
+      <p style="margin:0 0 8px"><b>Clé GitHub</b> (une seule fois) : sans elle, le site est en lecture seule. Elle reste dans ce navigateur.</p>
+      <ol>
+        <li>Ouvre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com › Nouvelle clé (fine-grained token)</a>.</li>
+        <li>Nom : <b>MySport</b>. Expiration : la plus longue proposée.</li>
+        <li>« Repository access » : <b>Only select repositories</b> › <b id="repoNom"></b>.</li>
+        <li>« Repository permissions » › <b>Contents</b> : <b>Read and write</b>.</li>
+        <li>« Generate token », copie la clé et colle-la ici :</li>
+      </ol>
+      <div class="row" style="margin-top:10px"><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Clé GitHub" style="flex:1 1 220px"><button class="pri" id="tokOk">Enregistrer la clé</button></div>
+    </div>
+    <p class="note" id="conn" style="margin:0"></p>
+    <div class="row"><button id="maj">Recréer tous les fichiers de la montre</button><button id="zip">Télécharger les fichiers (.zip)</button></div>
+    <p class="note" id="adr" style="margin:0"></p>
+  </div>
+</dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
@@ -129,6 +226,11 @@ header p{margin:6px 0 0;font-size:19px;opacity:.95}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* icônes (garmin-activity-icons, MIT) */
+$('icVelo').innerHTML='<path d="M5,20.5A3.5,3.5 0 0,1 1.5,17A3.5,3.5 0 0,1 5,13.5A3.5,3.5 0 0,1 8.5,17A3.5,3.5 0 0,1 5,20.5M5,12A5,5 0 0,0 0,17A5,5 0 0,0 5,22A5,5 0 0,0 10,17A5,5 0 0,0 5,12M14.8,10H19V8.2H15.8L13.86,4.93C13.57,4.43 13,4.1 12.4,4.1C11.93,4.1 11.5,4.29 11.2,4.6L7.5,8.29C7.19,8.6 7,9 7,9.5C7,10.13 7.33,10.66 7.85,10.97L11.2,13V18H13V11.5L10.75,9.85L13.07,7.5M19,20.5A3.5,3.5 0 0,1 15.5,17A3.5,3.5 0 0,1 19,13.5A3.5,3.5 0 0,1 22.5,17A3.5,3.5 0 0,1 19,20.5M19,12A5,5 0 0,0 14,17A5,5 0 0,0 19,22A5,5 0 0,0 24,17A5,5 0 0,0 19,12M16,4.8C17,4.8 17.8,4 17.8,3C17.8,2 17,1.2 16,1.2C15,1.2 14.2,2 14.2,3C14.2,4 15,4.8 16,4.8Z"/>';
+$('icHiit').innerHTML='<path d="M17.66 11.2C17.43 10.9 17.15 10.64 16.89 10.38C16.22 9.78 15.46 9.35 14.82 8.72C13.33 7.26 13 4.85 13.95 3C13 3.23 12.17 3.75 11.46 4.32C8.87 6.4 7.85 10.07 9.07 13.22C9.11 13.32 9.15 13.42 9.15 13.55C9.15 13.77 9 13.97 8.8 14.05C8.57 14.15 8.33 14.09 8.14 13.93C8.08 13.88 8.04 13.83 8 13.76C6.87 12.33 6.69 10.28 7.45 8.64C5.78 10 4.87 12.3 5 14.47C5.06 14.97 5.12 15.47 5.29 15.97C5.43 16.57 5.7 17.17 6 17.7C7.08 19.43 8.95 20.67 10.96 20.92C13.1 21.19 15.39 20.8 17.03 19.32C18.86 17.66 19.5 15 18.56 12.72L18.43 12.46C18.22 12 17.66 11.2 17.66 11.2M14.5 17.5C14.22 17.74 13.76 18 13.4 18.1C12.28 18.5 11.16 17.94 10.5 17.28C11.69 17 12.4 16.12 12.61 15.23C12.78 14.43 12.46 13.77 12.33 13C12.21 12.26 12.23 11.63 12.5 10.94C12.69 11.32 12.89 11.7 13.13 12C13.9 13 15.11 13.44 15.37 14.8C15.41 14.94 15.43 15.08 15.43 15.23C15.46 16.05 15.1 16.95 14.5 17.5Z"/>';
 
 /* ---------- dépôt GitHub ---------- */
 const host=location.hostname.endsWith('.github.io')?location.hostname:'norbertpointu.github.io';
@@ -136,14 +238,16 @@ const OWNER=host.split('.')[0],REPO=host,BR='main';
 const API=localStorage.getItem('gpxApi')||'https://api.github.com';
 let TOKEN=localStorage.getItem('gpxToken')||'';
 const CHW=1000; // points par fichier pour la montre (au-delà la Venu 2 Plus refuse le fichier)
+const SPORTS=['course','velo','hiit'],SPN={course:'course',velo:'vélo',hiit:'HIIT'};
 
-const S={libres:{velo:[],hiit:[]},libSp:localStorage.getItem('gpxLibSp')||'velo',vma:null,planId:null,sem:+(localStorage.getItem('gpxSem')||1),plans:{},traces:[],pts:{},oldIdx:null,edit:{},loaded:false};
+const S={libres:{course:[],velo:[],hiit:[]},vma:null,planId:null,sem:+(localStorage.getItem('gpxSem')||1),plans:{},traces:[],pts:{},oldIdx:null,edit:{},loaded:false,
+  dirty:[],extra:{}};   // dirty : modifications pas encore envoyées ; extra : fichiers à écrire (null = supprimer)
 
 function setEtat(t,cls){const e=$('etat');e.textContent=t||'';e.className=cls||''}
 function errTxt(e){
-  if(e&&e.status===401)return'Clé GitHub refusée ou expirée : recrée-en une (en haut de la page).';
-  if(e&&(e.status===403||e.status===404))return'La clé GitHub n’a pas le droit d’écrire dans '+REPO+'. Vérifie « Contents : Read and write ».';
-  return'Pas de réponse de GitHub. Vérifie la connexion internet et réessaie.';
+  if(e&&e.status===401)return'Clé GitHub refusée ou expirée : recrée-en une (Réglages).';
+  if(e&&(e.status===403||e.status===404))return'La clé GitHub n’a pas le droit d’écrire dans '+REPO+'.';
+  return'Pas de réponse de GitHub. Vérifie la connexion et réessaie.';
 }
 async function gh(method,path,body){
   const r=await fetch(API+'/repos/'+OWNER+'/'+REPO+path,{method,cache:'no-store',
@@ -153,7 +257,7 @@ async function gh(method,path,body){
   return r.status===204?null:r.json();
 }
 async function getFile(path){
-  const r=TOKEN
+  const r=TOKEN&&location.hostname!=='127.0.0.1'   // 127.0.0.1 : test local, fichiers lus sur place
     ?await fetch(API+'/repos/'+OWNER+'/'+REPO+'/contents/'+path+'?ref='+BR,{cache:'no-store',headers:{Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github.raw+json'}})
     :await fetch(path+'?t='+Date.now(),{cache:'no-store'});
   if(r.status===404)return null;
@@ -204,7 +308,7 @@ function stepTxt(st,prev,sp){
     if(st.eq){const t=prev?effTime(prev):0;return 'récup = temps d’effort'+(t?' ('+mmss(t)+')':'')}
     return 'récup '+(st.d?st.d+' m':dur(st.t||0))+' footing';
   }
-  if(st.k==='course')return 'course '+(st.d?st.d/1000+' km':'');
+  if(st.k==='course')return 'course '+(st.d?st.d/1000+' km':dur(st.t||0));
   const what=st.d?st.d+' m':dur(st.t||0);
   if(!st.v)return 'footing '+what;
   const p=paceOf(st.v);
@@ -232,6 +336,7 @@ function expandLibre(j,sp){
     }}
   return out;
 }
+// Course : allures depuis la VMA.
 function expand(j){
   const out=[];
   for(const b of j.blocs){const sets=b.sets||1,n=b.n||1;
@@ -255,7 +360,8 @@ function dataFiles(){
   return{
     'data/config.json':JSON.stringify({vma:S.vma,planId:S.planId,plans:Object.keys(S.plans).sort()}),
     'data/libres.json':JSON.stringify(S.libres,null,1),
-    'data/traces.json':JSON.stringify(S.traces.map(t=>({id:t.id,nom:t.nom,km:t.km,n:t.n,montre:!!t.montre,ajoute:t.ajoute})),null,1)
+    'data/traces.json':JSON.stringify(S.traces.map(t=>({id:t.id,nom:t.nom,km:t.km,n:t.n,montre:!!t.montre,ajoute:t.ajoute})),null,1),
+    ...Object.fromEntries(Object.values(S.plans).map(p=>['data/plans/'+p.id+'.json',JSON.stringify(p)]))
   };
 }
 function watchFiles(){
@@ -270,10 +376,10 @@ function watchFiles(){
     idx.seances.push({id,titre,sport:'course'});
     f['gpxnav/seances/'+id+'.json']=JSON.stringify({id,titre,sport:'course',etapes:expand(j)});
   }));
-  ['velo','hiit'].forEach(sp=>(S.libres[sp]||[]).forEach(j=>{
+  SPORTS.forEach(sp=>(S.libres[sp]||[]).forEach(j=>{
     const id=sp+'-'+j.id,titre=j.titre||'Séance';
     idx.seances.push({id,titre,sport:sp});
-    f['gpxnav/seances/'+id+'.json']=JSON.stringify({id,titre,sport:sp,etapes:expandLibre(j,sp)});
+    f['gpxnav/seances/'+id+'.json']=JSON.stringify({id,titre,sport:sp,etapes:sp==='course'?expand(j):expandLibre(j,sp)});
   }));
   const same=S.oldIdx&&JSON.stringify({...S.oldIdx,maj:0})===JSON.stringify(idx);
   idx.maj=same?S.oldIdx.maj:Math.floor(Date.now()/1000);
@@ -281,55 +387,56 @@ function watchFiles(){
   return{f,idx};
 }
 
-/* ---------- enregistrement ---------- */
-let file=Promise.resolve(),veille=0;
+/* ---------- modifications et envoi ---------- */
 function need(){
   if(TOKEN)return true;
-  $('cle').hidden=false;$('cle').scrollIntoView({behavior:'smooth'});
-  setEtat('Pour modifier, ajoute d’abord ta clé GitHub.','err');return false;
+  openDlg();setEtat('Pour modifier, ajoute d’abord ta clé GitHub.','err');return false;
 }
-function save(msg,extra){
-  const job=file.then(async()=>{
-    setEtat('Enregistrement…');
+// Une modification de plus : elle attend le bouton « Envoyer vers la montre ».
+function mark(msg,extra){
+  S.dirty.push(msg);Object.assign(S.extra,extra||{});
+  renderSend();setEtat(S.dirty.length+' modification'+(S.dirty.length>1?'s':'')+' à envoyer');
+}
+function renderSend(){$('send').disabled=!S.dirty.length||!TOKEN;$('nb').textContent=S.dirty.length}
+let envoi=false,veille=0;
+async function send(msg){
+  if(envoi||!need())return;
+  envoi=true;$('send').disabled=true;setEtat('Envoi vers la montre…');
+  const n=S.dirty.length;
+  try{
     const{f,idx}=watchFiles();
-    const changed=await commit({...dataFiles(),...(extra||{}),...f},msg);
-    S.oldIdx=idx;
-    if(!changed){setEtat('Rien à changer : la montre est déjà à jour.','ok');return}
-    setEtat('Enregistré. La montre pourra le télécharger dans une minute environ…');
-    suivre(idx.maj);
-  });
-  file=job.catch(e=>setEtat(errTxt(e),'err'));
-  return job;
+    const changed=await commit({...dataFiles(),...S.extra,...f},msg||(S.dirty.slice(0,6).join(' ; ')+(S.dirty.length>6?' …':'')));
+    S.oldIdx=idx;S.dirty.splice(0,n);S.extra={};
+    if(!changed)setEtat('Rien à changer : la montre est déjà à jour.','ok');
+    else{setEtat('Envoyé. Publication en cours…');suivre(idx.maj)}
+  }catch(e){setEtat(errTxt(e),'err')}
+  finally{envoi=false;renderSend()}
 }
+$('send').addEventListener('click',()=>send());
 // Attend que GitHub Pages serve la nouvelle version de index.json.
 async function suivre(maj){
   const moi=++veille;
   for(let i=0;i<24&&moi===veille;i++){
     await sleep(i?10000:3000);
     try{const j=await (await fetch('gpxnav/index.json?t='+Date.now(),{cache:'no-store'})).json();
-      if(j.maj===maj&&moi===veille){setEtat('Montre à jour : relance l’appli MySport sur la montre pour voir les changements.','ok');return}}catch{}
+      if(j.maj===maj&&moi===veille){setEtat('Montre à jour : relance MySport sur la montre.','ok');return}}catch{}
   }
-  if(moi===veille)setEtat('Enregistré. GitHub met parfois quelques minutes à publier : réessaie la montre un peu plus tard.');
+  if(moi===veille)setEtat('Envoyé. GitHub met parfois quelques minutes à publier.');
 }
+addEventListener('beforeunload',e=>{if(S.dirty.length){e.preventDefault();e.returnValue=''}});
 
-/* ---------- plan ---------- */
-function renderPlan(){
-  const ids=Object.keys(S.plans).sort();
-  $('planSel').innerHTML=ids.map(id=>'<option value="'+esc(id)+'"'+(id===S.planId?' selected':'')+'>'+esc(id)+' – '+esc(S.plans[id].nom||'')+'</option>').join('');
-  const p=curPlan();
-  $('planVide').textContent=ids.length||!S.loaded?'':'Aucun plan pour l’instant. Demande à Claude dans le chat : « charge le plan 302 ».';
-  if(!p){$('weeks').innerHTML='';$('days').innerHTML='';$('planInfo').textContent='';return}
-  $('planInfo').innerHTML=p.semaines.length+' semaines · '+(p.url?'<a href="'+esc(/^https:\/\//.test(p.url)?p.url:'#')+'" target="_blank" rel="noopener">'+esc(p.source||'source')+'</a>':esc(p.source||''));
-  const sem=Math.min(Math.max(1,S.sem),p.semaines.length);
-  $('weeks').innerHTML=p.semaines.map((w,i)=>'<button class="'+(i+1===sem?'on':'alt')+'" data-w="'+(i+1)+'" aria-label="Semaine '+(i+1)+'">S'+(i+1)+'</button>').join('');
-  $('days').innerHTML=p.semaines[sem-1].jours.map((j,di)=>{
-    const key=p.id+'|'+(sem-1)+'|'+di,ed=S.edit[key];
-    return '<div class="day"><h3>Jour '+(di+1)+' · '+esc(j.titre||'')+'</h3><ol>'+j.blocs.map(b=>'<li>'+blocTxt(b)+'</li>').join('')+'</ol>'+
-      (ed?editor(key,ed):'<div class="row" style="margin-top:12px"><button class="alt" data-act="edit" data-key="'+key+'">Modifier</button></div>')+'</div>';
-  }).join('');
+/* ---------- onglets ---------- */
+function showTab(t){
+  document.body.dataset.tab=t;localStorage.setItem('msTab',t);
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);
 }
-// Durées saisies en mm:ss : « 1:30 » = 1 min 30, « 0:45 » = 45 s, « 10 » = 10 min, « 1:05:00 » = 1 h 05.
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showTab(b.dataset.t);scrollTo({top:0})}});
+showTab(['course','velo','hiit','route'].includes(localStorage.getItem('msTab'))?localStorage.getItem('msTab'):'course');
+
+/* ---------- éditeur (plan et séances) ---------- */
 const mmssIn=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
+// Durées en mm:ss : « 1:30 » = 1 min 30, « 0:45 » = 45 s, « 10 » = 10 min, « 1:05:00 » = 1 h 05.
 function parseDur(v){
   v=v.trim().replace(/[’'"]/g,':').replace(/[.,]/g,':').replace(/:$/,'');
   if(!v)return 0;
@@ -340,21 +447,27 @@ function parseDur(v){
   return null;
 }
 function editor(key,j,sp){
-  sp=sp||'course';
   const noms=sp==='course'?{footing:'Footing',effort:'Effort',recup:'Récup',course:'Course'}:{footing:'Échauffement',effort:'Effort',recup:'Récup',course:'Retour au calme'};
   const opt=cur=>['footing','effort','recup','course'].map(o=>'<option'+(o===cur?' selected':'')+' value="'+o+'">'+noms[o]+'</option>').join('');
-  const champs=(s,bi,si)=>{const a=' data-b="'+bi+'" data-s="'+si+'"';
-    const t='<label>durée <input type="text" inputmode="numeric" placeholder="mm:ss" class="mmss"'+a+' data-f="t" value="'+(s.t?mmssIn(s.t):'')+'"></label>';
+  const fld=(lab,html)=>'<label class="f">'+lab+html+'</label>';
+  const champs=(s,a)=>{
+    const t=fld('Durée','<input type="text" inputmode="numeric" placeholder="mm:ss"'+a+' data-f="t" value="'+(s.t?mmssIn(s.t):'')+'">');
+    const d=fld('Mètres','<input type="number" inputmode="numeric" min="0"'+a+' data-f="d" value="'+(s.d||'')+'">');
     if(sp==='hiit')return t;
-    if(sp==='velo')return '<label>m <input type="number" min="0"'+a+' data-f="d" value="'+(s.d||'')+'"></label>'+t+'<label>km/h <input type="number" min="0" max="80" step="0.5"'+a+' data-f="kmh" value="'+(s.kmh||'')+'"></label>';
-    return '<label>m <input type="number" min="0"'+a+' data-f="d" value="'+(s.d||'')+'"></label>'+t+'<label>% VMA <input type="number" min="0" max="120"'+a+' data-f="v" value="'+(s.v||'')+'"></label><label><input type="checkbox" style="width:26px;height:26px;min-height:0"'+a+' data-f="eq"'+(s.eq?' checked':'')+'> = effort</label>';};
-  return '<div class="ed" data-key="'+key+'"><label class="row">Titre <input data-f="titre" value="'+esc(j.titre||'')+'" style="width:100%"></label>'+
-  j.blocs.map((b,bi)=>'<div class="blk"><div class="row"><label>Répétitions <input type="number" min="1" data-b="'+bi+'" data-f="n" value="'+(b.n||1)+'"></label><label>Séries <input type="number" min="1" data-b="'+bi+'" data-f="sets" value="'+(b.sets||1)+'"></label><label>Entre séries <input type="text" inputmode="numeric" placeholder="mm:ss" class="mmss" data-b="'+bi+'" data-f="rest" value="'+(b.rest?mmssIn(b.rest):'')+'"></label></div>'+
-    b.steps.map((s,si)=>'<div class="row"><select data-b="'+bi+'" data-s="'+si+'" data-f="k" aria-label="Type">'+opt(s.k)+'</select>'+champs(s,bi,si)+'<button class="alt" data-act="delStep" data-b="'+bi+'" data-s="'+si+'" aria-label="Supprimer l’étape">✕</button></div>').join('')+
-    '<div class="row"><button class="alt" data-act="addStep" data-b="'+bi+'">+ Étape</button><button class="alt" data-act="delBloc" data-b="'+bi+'">Supprimer le bloc</button></div></div>').join('')+
-  '<div class="row"><button class="alt" data-act="addBloc">+ Bloc</button><button data-act="save">Enregistrer</button><button class="alt" data-act="cancel">Annuler</button>'+(key.startsWith('L|')?'<button class="alt" data-act="delSeance">Supprimer la séance</button>':'')+'</div></div>';
+    if(sp==='velo')return d+t+fld('km/h','<input type="number" inputmode="decimal" min="0" max="80" step="0.5"'+a+' data-f="kmh" value="'+(s.kmh||'')+'">');
+    return d+t+fld('% VMA','<input type="number" inputmode="numeric" min="0" max="120"'+a+' data-f="v" value="'+(s.v||'')+'">')+
+      '<label class="f chk"><input type="checkbox"'+a+' data-f="eq"'+(s.eq?' checked':'')+'>= effort</label>';};
+  return '<div class="ed" data-key="'+key+'" data-sp="'+sp+'"><label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>'+
+  j.blocs.map((b,bi)=>'<div class="blk"><div class="rep">'+
+      fld('Répétitions','<input type="number" inputmode="numeric" min="1" data-b="'+bi+'" data-f="n" value="'+(b.n||1)+'">')+
+      fld('Séries','<input type="number" inputmode="numeric" min="1" data-b="'+bi+'" data-f="sets" value="'+(b.sets||1)+'">')+
+      fld('Entre séries','<input type="text" inputmode="numeric" placeholder="mm:ss" data-b="'+bi+'" data-f="rest" value="'+(b.rest?mmssIn(b.rest):'')+'">')+'</div>'+
+    b.steps.map((s,si)=>{const a=' data-b="'+bi+'" data-s="'+si+'"';
+      return '<div class="step"><div class="fs">'+fld('Type','<select'+a+' data-f="k">'+opt(s.k)+'</select>')+champs(s,a)+'</div><button class="x ghost" data-act="delStep"'+a+' aria-label="Supprimer l’étape">✕</button></div>'}).join('')+
+    '<div class="row"><button class="ghost" data-act="addStep" data-b="'+bi+'">+ Étape</button><button class="ghost" data-act="delBloc" data-b="'+bi+'">Supprimer le bloc</button></div></div>').join('')+
+  '<div class="row"><button class="ghost" data-act="addBloc">+ Bloc</button><button class="pri" data-act="ok">Valider</button><button class="ghost" data-act="cancel">Annuler</button>'+(key.startsWith('L|')?'<button class="danger" data-act="delSeance">Supprimer la séance</button>':'')+'</div></div>';
 }
-function onEdInput(e){
+document.querySelector('main').addEventListener('input',e=>{
   const el=e.target,box=el.closest('.ed');if(!box)return;
   const j=S.edit[box.dataset.key],f=el.dataset.f;
   if(f==='titre'){j.titre=el.value;return}
@@ -367,89 +480,83 @@ function onEdInput(e){
   else if(f==='eq')s.eq=el.checked;
   else if(f==='t'){const v=parseDur(el.value);el.classList.toggle('bad',v===null);if(v)s.t=v;else if(v===0)delete s.t}
   else{const v=+el.value;if(v)s[f]=v;else delete s[f]}
+});
+function card(key,j,sp,kicker){
+  const ed=S.edit[key];
+  return '<div class="day'+(ed?' open':'')+'">'+(kicker?'<div class="k">'+kicker+'</div>':'')+'<h3>'+esc((ed||j).titre||'Séance')+'</h3>'+
+    (ed?editor(key,ed,sp):'<ol>'+j.blocs.map(b=>'<li>'+blocTxt(b,sp)+'</li>').join('')+'</ol><div class="act"><button data-act="edit" data-key="'+key+'">Modifier</button></div>')+'</div>';
 }
-$('days').addEventListener('input',onEdInput);
-$('libList').addEventListener('input',onEdInput);
-$('days').addEventListener('click',async e=>{
-  const bt=e.target.closest('button');if(!bt)return;
-  const act=bt.dataset.act,box=bt.closest('.ed'),key=bt.dataset.key||box?.dataset.key;
-  if(!act)return;
-  if(act==='edit'){if(!need())return;const[pid,w,d]=key.split('|');S.edit[key]=JSON.parse(JSON.stringify(S.plans[pid].semaines[w].jours[d]));renderPlan();return}
-  const j=S.edit[key];
-  if(act==='cancel')delete S.edit[key];
-  if(act==='addBloc')j.blocs.push({n:1,steps:[{k:'effort',d:200,v:100},{k:'recup',eq:true}]});
-  if(act==='delBloc')j.blocs.splice(+bt.dataset.b,1);
-  if(act==='addStep')j.blocs[+bt.dataset.b].steps.push({k:'footing',t:600});
-  if(act==='delStep')j.blocs[+bt.dataset.b].steps.splice(+bt.dataset.s,1);
-  if(act==='save'){
-    const[pid,w,d]=key.split('|'),avant=S.plans[pid].semaines[w].jours[d];
-    S.plans[pid].semaines[w].jours[d]=j;
-    bt.disabled=true;bt.textContent='Enregistrement…';
-    try{await save('Séance S'+(+w+1)+' J'+(+d+1)+' modifiée',{['data/plans/'+pid+'.json']:JSON.stringify(S.plans[pid])});delete S.edit[key]}
-    catch{S.plans[pid].semaines[w].jours[d]=avant;bt.disabled=false;bt.textContent='Réessayer';return}
+// clés : P|plan|semaine|jour ou L|sport|index
+const getJ=key=>{const k=key.split('|');return k[0]==='P'?S.plans[k[1]].semaines[k[2]].jours[k[3]]:S.libres[k[1]][+k[2]]};
+const setJ=(key,j)=>{const k=key.split('|');if(k[0]==='P')S.plans[k[1]].semaines[k[2]].jours[k[3]]=j;else S.libres[k[1]][+k[2]]=j};
+document.querySelector('main').addEventListener('click',e=>{
+  const add=e.target.closest('[data-add]');
+  if(add){
+    if(!need())return;
+    const sp=add.dataset.add,list=S.libres[sp]=S.libres[sp]||[],id=Date.now().toString(36);
+    const j=sp==='hiit'?{id,titre:'HIIT 8 × 30 s',blocs:[{n:1,steps:[{k:'footing',t:300}]},{n:8,steps:[{k:'effort',t:30},{k:'recup',t:30}]},{n:1,steps:[{k:'course',t:300}]}]}
+      :sp==='velo'?{id,titre:'Vélo 5 × 3 min',blocs:[{n:1,steps:[{k:'footing',t:900}]},{n:5,steps:[{k:'effort',t:180,kmh:32},{k:'recup',t:120}]},{n:1,steps:[{k:'course',t:600}]}]}
+      :{id,titre:'Fractionné 10 × 200 m',blocs:[{n:1,steps:[{k:'footing',t:1200}]},{n:10,steps:[{k:'effort',d:200,v:100},{k:'recup',eq:true}]},{n:1,steps:[{k:'footing',t:600}]}]};
+    list.push(j);
+    const key='L|'+sp+'|'+(list.length-1);S.edit[key]={...clone(j),_new:true};
+    renderLibres(sp);return;
   }
-  renderPlan();
-});
-/* ---------- séances vélo et HIIT (sans plan) ---------- */
-const SPN={velo:'vélo',hiit:'HIIT'};
-function renderLibres(){
-  const sp=S.libSp,list=S.libres[sp]||[];
-  $('libSport').querySelectorAll('button').forEach(b=>b.className=b.dataset.sp===sp?'':'alt');
-  $('libNote').textContent=list.length?'':'Aucune séance '+SPN[sp]+' pour l’instant.';
-  $('libList').innerHTML=list.map((j,i)=>{
-    const key='L|'+sp+'|'+i,ed=S.edit[key];
-    return '<div class="day"><h3>'+esc(j.titre||'Séance')+'</h3><ol>'+j.blocs.map(b=>'<li>'+blocTxt(b,sp)+'</li>').join('')+'</ol>'+
-      (ed?editor(key,ed,sp):'<div class="row" style="margin-top:12px"><button class="alt" data-act="edit" data-key="'+key+'">Modifier</button></div>')+'</div>';
-  }).join('');
-}
-$('libSport').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.libSp=b.dataset.sp;localStorage.setItem('gpxLibSp',S.libSp);renderLibres()});
-$('libAdd').addEventListener('click',()=>{
-  if(!need())return;
-  const sp=S.libSp,list=S.libres[sp]=S.libres[sp]||[];
-  const j=sp==='hiit'
-    ?{id:Date.now().toString(36),titre:'HIIT 8 × 30 s',blocs:[{n:1,steps:[{k:'footing',t:300}]},{n:8,steps:[{k:'effort',t:30},{k:'recup',t:30}]},{n:1,steps:[{k:'course',t:300}]}]}
-    :{id:Date.now().toString(36),titre:'Vélo 5 × 3 min',blocs:[{n:1,steps:[{k:'footing',t:900}]},{n:5,steps:[{k:'effort',t:180,kmh:32},{k:'recup',t:120}]},{n:1,steps:[{k:'course',t:600}]}]};
-  list.push(j);
-  const key='L|'+sp+'|'+(list.length-1);
-  S.edit[key]=JSON.parse(JSON.stringify(j));S.edit[key]._new=true;
-  renderLibres();
-});
-$('libList').addEventListener('click',async e=>{
-  const bt=e.target.closest('button');if(!bt)return;
+  const bt=e.target.closest('button[data-act]');if(!bt)return;
   const act=bt.dataset.act,box=bt.closest('.ed'),key=bt.dataset.key||box?.dataset.key;
-  if(!act||!key)return;
-  const[,sp,i]=key.split('|'),list=S.libres[sp];
-  if(act==='edit'){if(!need())return;S.edit[key]=JSON.parse(JSON.stringify(list[+i]));renderLibres();return}
+  if(!key||!['edit','cancel','ok','delSeance','addBloc','delBloc','addStep','delStep'].includes(act))return;
+  const isL=key.startsWith('L|'),sp=isL?key.split('|')[1]:'course';
+  if(act==='edit'){if(!need())return;S.edit[key]=clone(getJ(key))}
   const j=S.edit[key];
-  if(act==='cancel'){if(j._new)list.splice(+i,1);delete S.edit[key]}
+  if(act==='cancel'){if(j._new)S.libres[sp].splice(+key.split('|')[2],1);delete S.edit[key]}
   if(act==='delSeance'){
-    if(!confirm('Supprimer la séance « '+(list[+i].titre||'')+' » ?'))return;
-    const avant=list.splice(+i,1)[0];
+    if(!confirm('Supprimer la séance « '+(j.titre||'')+' » ?'))return;
+    S.libres[sp].splice(+key.split('|')[2],1);
     Object.keys(S.edit).filter(k=>k.startsWith('L|'+sp+'|')).forEach(k=>delete S.edit[k]);
-    try{await save('Séance '+SPN[sp]+' supprimée')}catch{list.splice(+i,0,avant)}
+    mark('Séance '+SPN[sp]+' supprimée');
   }
-  if(act==='addBloc')j.blocs.push(sp==='hiit'?{n:4,steps:[{k:'effort',t:40},{k:'recup',t:20}]}:{n:1,steps:[{k:'effort',t:300,kmh:30},{k:'recup',t:120}]});
+  if(act==='addBloc')j.blocs.push(sp==='hiit'?{n:4,steps:[{k:'effort',t:40},{k:'recup',t:20}]}:sp==='velo'?{n:1,steps:[{k:'effort',t:300,kmh:30},{k:'recup',t:120}]}:{n:1,steps:[{k:'effort',d:200,v:100},{k:'recup',eq:true}]});
   if(act==='delBloc')j.blocs.splice(+bt.dataset.b,1);
-  if(act==='addStep')j.blocs[+bt.dataset.b].steps.push({k:'recup',t:60});
+  if(act==='addStep')j.blocs[+bt.dataset.b].steps.push(sp==='course'?{k:'footing',t:600}:{k:'recup',t:60});
   if(act==='delStep')j.blocs[+bt.dataset.b].steps.splice(+bt.dataset.s,1);
-  if(act==='save'){
-    const avant=list[+i],nouv=JSON.parse(JSON.stringify(j));delete nouv._new;
-    list[+i]=nouv;bt.disabled=true;bt.textContent='Enregistrement…';
-    try{await save('Séance '+SPN[sp]+' « '+(nouv.titre||'')+' » enregistrée');delete S.edit[key]}
-    catch{list[+i]=avant;bt.disabled=false;bt.textContent='Réessayer';return}
+  if(act==='ok'){
+    if(box.querySelector('input.bad')){setEtat('Une durée est mal écrite (format mm:ss).','err');return}
+    const nouv=clone(j);delete nouv._new;setJ(key,nouv);delete S.edit[key];
+    mark(isL?'Séance '+SPN[sp]+' « '+(nouv.titre||'')+' »':'Plan : séance « '+(nouv.titre||'')+' »');
   }
-  renderLibres();
+  if(isL)renderLibres(sp);else renderPlan();
 });
 
+/* ---------- course : VMA et plan ---------- */
+function renderPlan(){
+  const ids=Object.keys(S.plans).sort();
+  $('planSel').innerHTML=ids.map(id=>'<option value="'+esc(id)+'"'+(id===S.planId?' selected':'')+'>'+esc(id)+' – '+esc(S.plans[id].nom||'')+'</option>').join('');
+  $('planSel').hidden=!ids.length;
+  const p=curPlan();
+  $('planVide').textContent=ids.length||!S.loaded?'':'Aucun plan pour l’instant. Demande à Claude : « charge le plan 302 ».';
+  if(!p){$('weeks').innerHTML='';$('days').innerHTML='';$('planInfo').textContent='';return}
+  $('planInfo').innerHTML=p.semaines.length+' semaines'+(p.url?' · <a href="'+esc(/^https:\/\//.test(p.url)?p.url:'#')+'" target="_blank" rel="noopener">'+esc(p.source||'source')+'</a>':'');
+  const sem=Math.min(Math.max(1,S.sem),p.semaines.length);
+  $('weeks').innerHTML=p.semaines.map((w,i)=>'<button class="'+(i+1===sem?'on':'')+'" data-w="'+(i+1)+'" aria-label="Semaine '+(i+1)+'">S'+(i+1)+'</button>').join('');
+  $('days').innerHTML=p.semaines[sem-1].jours.map((j,di)=>card('P|'+p.id+'|'+(sem-1)+'|'+di,j,'course','Jour '+(di+1))).join('');
+}
 $('weeks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sem=+b.dataset.w;localStorage.setItem('gpxSem',S.sem);renderPlan()});
 $('planSel').addEventListener('change',e=>{
   if(!need()){e.target.value=S.planId;return}
-  S.planId=e.target.value;S.sem=1;localStorage.setItem('gpxSem',1);renderPlan();save('Plan '+S.planId+' choisi');
+  S.planId=e.target.value;S.sem=1;localStorage.setItem('gpxSem',1);renderPlan();mark('Plan '+S.planId+' choisi');
 });
 $('vma').addEventListener('change',e=>{
   if(!need()){e.target.value=S.vma??'';return}
-  const v=+e.target.value;S.vma=v>=8&&v<=25?v:null;renderPlan();save('VMA '+(S.vma??'effacée'));
+  const v=+e.target.value;S.vma=v>=8&&v<=25?v:null;e.target.value=S.vma??'';
+  renderPlan();renderLibres('course');mark('VMA '+(S.vma??'effacée'));
 });
+
+/* ---------- séances libres (course, vélo, HIIT) ---------- */
+function renderLibres(sp){
+  if(!sp){SPORTS.forEach(renderLibres);return}
+  const list=S.libres[sp]||[];
+  $('lib-'+sp).innerHTML=list.length?list.map((j,i)=>card('L|'+sp+'|'+i,j,sp)).join('')
+    :'<div class="empty">'+(S.loaded?'Aucune séance '+SPN[sp]+'. Touche « + Nouvelle séance ».':'Chargement…')+'</div>';
+}
 
 /* ---------- traces ---------- */
 function hav(a,b,c,d){const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
@@ -473,21 +580,17 @@ $('gpx').addEventListener('change',async e=>{
   const fs=[...e.target.files];e.target.value='';
   if(!fs.length||!need())return;
   for(const f of fs){
-    let id;
     try{
       const{pts,nm}=parseGpx(await f.text());
       if(pts.length<2){setEtat(f.name+' : aucun point trouvé.','err');continue}
       let km=0;for(let i=1;i<pts.length;i++)km+=hav(...pts[i-1],...pts[i]);
       const s=simplify(pts,Infinity,0.5),flat=[];s.forEach(p=>flat.push(Math.round(p[0]*1e5),Math.round(p[1]*1e5)));
-      id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
       S.pts[id]=flat;
       S.traces.push({id,nom:(nm||f.name.replace(/\.gpx$/i,'')).slice(0,60),km:Math.round(km/10)/100,n:s.length,montre:true,ajoute:Date.now()});
       renderTraces();
-      await save('Trace ajoutée : '+f.name,{['data/traces/'+id+'.json']:JSON.stringify({pts:flat})});
-    }catch(err){
-      if(id){S.traces=S.traces.filter(t=>t.id!==id);delete S.pts[id];renderTraces()}
-      if(!err.status)setEtat(f.name+' : fichier illisible.','err');
-    }
+      mark('Trace ajoutée : '+f.name,{['data/traces/'+id+'.json']:JSON.stringify({pts:flat})});
+    }catch{setEtat(f.name+' : fichier illisible.','err')}
   }
 });
 function preview(flat){
@@ -495,34 +598,40 @@ function preview(flat){
   let pts=[];for(let i=0;i<flat.length;i+=2)pts.push([flat[i]/1e5,flat[i+1]/1e5]);
   if(pts.length>300)pts=simplify(pts,300,2);
   let a=1e9,b=-1e9,c=1e9,d=-1e9;pts.forEach(([y,x])=>{a=Math.min(a,y);b=Math.max(b,y);c=Math.min(c,x);d=Math.max(d,x)});
-  const k=Math.cos(a*Math.PI/180),sc=90/Math.max(b-a,(d-c)*k,1e-5);
-  return'<polyline points="'+pts.map(([y,x])=>(10+(x-c)*k*sc).toFixed(1)+','+(100-(y-a)*sc).toFixed(1)).join(' ')+'" fill="none" stroke="#c8442b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+  const k=Math.cos(a*Math.PI/180),sc=80/Math.max(b-a,(d-c)*k,1e-5);
+  return'<polyline points="'+pts.map(([y,x])=>(8+(x-c)*k*sc).toFixed(1)+','+(88-(y-a)*sc).toFixed(1)).join(' ')+'" fill="none" stroke="#3d9bff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
 }
 function renderTraces(){
   const L=S.traces;
   $('trList').innerHTML=L.length?L.map(t=>{const m=Math.max(1,Math.ceil(t.n/CHW));
-    return '<div class="tr" data-id="'+esc(t.id)+'"><svg viewBox="0 0 110 110" aria-hidden="true">'+preview(S.pts[t.id])+'</svg><div><input class="nm" data-f="nom" value="'+esc(t.nom)+'" aria-label="Nom de la trace"><div class="info">'+esc(t.km)+' km · '+esc(t.n)+' points · '+m+' fichier'+(m>1?'s':'')+' montre</div><div class="row"><label class="chk"><input type="checkbox" data-f="montre"'+(t.montre?' checked':'')+'> Sur la montre</label><button class="alt" data-act="del">Supprimer</button></div></div></div>'}).join('')
-  :'<p class="note">'+(S.loaded?'Aucune trace. Ajoute un fichier GPX ci-dessus.':'')+'</p>';
+    return '<div class="card tr" data-id="'+esc(t.id)+'"><svg viewBox="0 0 96 96" aria-hidden="true">'+preview(S.pts[t.id])+'</svg><div><input class="nm" data-f="nom" value="'+esc(t.nom)+'" aria-label="Nom de la trace"><div class="info">'+esc(t.km)+' km · '+esc(t.n)+' points · '+m+' fichier'+(m>1?'s':'')+' montre</div><div class="row"><label class="f chk"><input type="checkbox" data-f="montre"'+(t.montre?' checked':'')+'>Sur la montre</label><button class="danger" data-act="del">Supprimer</button></div></div></div>'}).join('')
+  :'<div class="empty">'+(S.loaded?'Aucune trace. Ajoute un fichier GPX.':'Chargement…')+'</div>';
 }
 $('trList').addEventListener('change',e=>{
   const el=e.target,id=el.closest('.tr')?.dataset.id,t=S.traces.find(x=>x.id===id);if(!t)return;
   if(!need()){renderTraces();return}
   if(el.dataset.f==='montre')t.montre=el.checked;else t.nom=el.value.trim().slice(0,60)||t.nom;
-  save('Trace « '+t.nom+' » modifiée');
+  mark('Trace « '+t.nom+' » modifiée');
 });
 $('trList').addEventListener('click',e=>{
   const b=e.target.closest('button[data-act=del]');if(!b||!need())return;
-  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer la suppression';b.style.background='#c8442b';b.style.color='#fff';return}
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Confirmer';return}
   const id=b.closest('.tr').dataset.id,t=S.traces.find(x=>x.id===id);
   S.traces=S.traces.filter(x=>x.id!==id);renderTraces();
-  save('Trace « '+(t?.nom||id)+' » supprimée',{['data/traces/'+id+'.json']:null}).then(()=>delete S.pts[id]).catch(()=>{if(t){S.traces.push(t);S.traces.sort((a,b)=>a.ajoute-b.ajoute);renderTraces()}});
+  mark('Trace « '+(t?.nom||id)+' » supprimée',{['data/traces/'+id+'.json']:null});
 });
 
-/* ---------- montre ---------- */
+/* ---------- réglages ---------- */
+function openDlg(){renderConn();if(!$('dlg').open)$('dlg').showModal()}
+$('gear').addEventListener('click',openDlg);
+$('dlgClose').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 $('maj').addEventListener('click',async()=>{
   if(!need())return;
-  const b=$('maj');b.disabled=true;
-  try{await load();await save('Mise à jour des fichiers de la montre')}catch{}finally{b.disabled=false}
+  if(S.dirty.length&&!confirm('Envoyer aussi les modifications en attente ?'))return;
+  $('dlg').close();
+  if(!S.dirty.length)S.dirty.push('Mise à jour des fichiers de la montre');
+  send();
 });
 $('zip').addEventListener('click',async()=>{
   if(!window.JSZip){setEtat('Zip indisponible (pas de connexion ?).','err');return}
@@ -531,13 +640,12 @@ $('zip').addEventListener('click',async()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(await z.generateAsync({type:'blob'}));a.download='gpxnav.zip';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 });
-
-/* ---------- clé ---------- */
 $('repoNom').textContent=REPO;
 $('adr').textContent='Adresse lue par la montre : https://'+host+'/gpxnav/';
 function renderConn(){
   $('cle').hidden=!!TOKEN;
-  $('conn').innerHTML=TOKEN?'Clé GitHub enregistrée dans ce navigateur. <button class="alt" id="oubli">Oublier la clé</button>':'Mode lecture seule : aucune clé GitHub.';
+  $('conn').innerHTML=TOKEN?'Clé GitHub enregistrée dans ce navigateur. <button class="ghost" id="oubli">Oublier la clé</button>':'Mode lecture seule : aucune clé GitHub.';
+  renderSend();
 }
 $('conn').addEventListener('click',e=>{if(e.target.id!=='oubli')return;localStorage.removeItem('gpxToken');TOKEN='';renderConn();setEtat('Clé oubliée.')});
 $('tokOk').addEventListener('click',async()=>{
@@ -546,7 +654,8 @@ $('tokOk').addEventListener('click',async()=>{
   try{
     const r=await gh('GET','');
     if(r.permissions&&r.permissions.push===false)throw Object.assign(new Error(),{status:403});
-    localStorage.setItem('gpxToken',t);$('tok').value='';renderConn();setEtat('Clé enregistrée. Tu peux modifier tes traces et séances.','ok');load();
+    localStorage.setItem('gpxToken',t);$('tok').value='';renderConn();setEtat('Clé enregistrée.','ok');$('dlg').close();
+    if(!S.dirty.length)load();
   }catch(e){TOKEN=old;setEtat(errTxt(e),'err')}
 });
 
@@ -559,12 +668,12 @@ async function load(){
   S.vma=cfg?.vma??null;S.planId=cfg?.planId??null;S.plans=pl;S.traces=(trs||[]).sort((a,b)=>(a.ajoute||0)-(b.ajoute||0));S.oldIdx=idx;
   if(!S.planId||!S.plans[S.planId])S.planId=Object.keys(S.plans).sort()[0]||null;
   await Promise.all(S.traces.map(async t=>{if(!S.pts[t.id]){const d=await getFile('data/traces/'+t.id+'.json').catch(()=>null);if(d)S.pts[t.id]=d.pts}}));
+  S.libres={course:lib?.course||[],velo:lib?.velo||[],hiit:lib?.hiit||[]};
   S.loaded=true;$('vma').value=S.vma??'';
-  S.libres={velo:lib?.velo||[],hiit:lib?.hiit||[]};
   renderPlan();renderLibres();renderTraces();
 }
-renderConn();renderPlan();renderTraces();
-load().then(()=>setEtat(S.vma?'':'Indique ta VMA en haut pour voir les allures.')).catch(e=>setEtat(e.status===401?errTxt(e):'Impossible de lire les données. Vérifie la connexion.','err'));
+renderConn();renderPlan();renderLibres();renderTraces();
+load().then(()=>setEtat(S.vma?'':'Indique ta VMA (onglet Course) pour voir les allures.')).catch(e=>setEtat(e.status===401?errTxt(e):'Impossible de lire les données. Vérifie la connexion.','err'));
 }
 </script>
 </body>
