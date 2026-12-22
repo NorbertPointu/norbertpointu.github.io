@@ -87,6 +87,7 @@ main{max-width:1100px;margin:auto;padding:18px 16px 60px}
 .day li{margin:4px 0}
 .day .act{margin-top:auto;display:flex;gap:8px}
 .pace{color:var(--acc);font-weight:700;white-space:nowrap}
+.day li.pz,.day .pz{color:var(--route);font-weight:700}
 .tag{align-self:flex-start;font-size:13px;font-weight:600;color:var(--route);background:rgba(61,155,255,.12);border:1px solid rgba(61,155,255,.35);border-radius:99px;padding:3px 10px}
 .f.chk.wait{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}
 .empty{color:var(--mut);padding:22px;text-align:center;border:1px dashed var(--line2);border-radius:var(--r)}
@@ -368,7 +369,7 @@ function hiitTxt(j){
   const L=[];
   if(j.warmup!==false)L.push('Echauffement 5 min');
   (j.groupes||[]).forEach((g,gi)=>{
-    if(gi>0&&g.pause)L.push('<span class="pace">⏸ pause : appui sur la montre</span>');
+    if(gi>0&&g.pause)L.push('<b class="pz">⏸ Pause</b>');
     L.push((g.sets>1?g.sets+' × ':'')+(g.n||1)+' × <span class="pace">'+sec(g.eff||30)+'</span> / '+sec(g.rec||0)+(g.sets>1&&g.rest>0?' · '+mmss(g.rest)+' entre blocs':''));
   });
   return L;
@@ -496,6 +497,17 @@ function parseDur(v){
   if(m=v.match(/^\d+$/))return (+v)*60;
   return null;
 }
+// Récap d'une séance : la ligne « ⏸ Pause » se place juste avant le premier effort (après l'échauffement).
+function recapLines(j,sp){
+  const hi=sp==='hiit'&&j.groupes;
+  const L=(hi?hiitTxt(j):j.blocs.map(b=>blocTxt(b,sp))).map(t=>'<li>'+t+'</li>');
+  if(j.attente===false)return L;
+  let at;
+  if(hi)at=(j.warmup!==false&&(j.groupes||[]).length)?1:-1;
+  else at=j.blocs.findIndex(b=>b.steps.some(st=>st.k==='effort'||st.k==='course'));
+  if(at>0)L.splice(at,0,'<li class="pz">⏸ Pause</li>');
+  return L;
+}
 function hiitEditor(key,j){
   const fld=(lab,html)=>'<label class="f">'+lab+html+'</label>';
   const tm=(g,gi,f,v)=>'<input type="text" inputmode="numeric" placeholder="mm:ss" data-g="'+gi+'" data-f="'+f+'" value="'+(v?mmssIn(v):'')+'">';
@@ -562,7 +574,7 @@ document.querySelector('main').addEventListener('input',e=>{
 function card(key,j,sp,kicker){
   const ed=S.edit[key];
   return '<div class="day'+(ed?' open':'')+'">'+(kicker?'<div class="k">'+kicker+'</div>':'')+'<h3>'+esc((ed||j).titre||'Séance')+'</h3>'+
-    (ed?editor(key,ed,sp):'<ol>'+(sp==='hiit'&&j.groupes?hiitTxt(j):j.blocs.map(b=>blocTxt(b,sp))).map(t=>'<li>'+t+'</li>').join('')+'</ol>'+(j.attente!==false?'<div class="tag">⏸ Pause</div>':'')+'<div class="act"><button data-act="edit" data-key="'+key+'">Modifier</button></div>')+'</div>';
+    (ed?editor(key,ed,sp):'<ol>'+recapLines(j,sp).join('')+'</ol>'+'<div class="act"><button data-act="edit" data-key="'+key+'">Modifier</button></div>')+'</div>';
 }
 // clés : P|plan|semaine|jour ou L|sport|index
 const getJ=key=>{const k=key.split('|');return k[0]==='P'?S.plans[k[1]].semaines[k[2]].jours[k[3]]:S.libres[k[1]][+k[2]]};
