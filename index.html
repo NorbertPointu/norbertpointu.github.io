@@ -200,7 +200,6 @@ dialog input#tok{width:100%}
 
 <main>
 <div class="panel" id="p-course" role="tabpanel">
-  <section class="card opt actif" id="act-course"></section>
   <section>
     <div class="sh"><h2>Ma VMA</h2></div>
     <div class="card vma">
@@ -223,7 +222,6 @@ dialog input#tok{width:100%}
 </div>
 
 <div class="panel" id="p-velo" role="tabpanel" hidden>
-  <section class="card opt actif" id="act-velo"></section>
   <section>
     <div class="sh"><h2>Séances vélo</h2><button class="pri" data-add="velo">+ Nouvelle séance</button></div>
     <div class="grid" id="lib-velo"></div>
@@ -231,7 +229,6 @@ dialog input#tok{width:100%}
 </div>
 
 <div class="panel" id="p-hiit" role="tabpanel" hidden>
-  <section class="card opt actif" id="act-hiit"></section>
   <section class="card opt">
     <label class="f chk"><input type="checkbox" id="hiitCd" checked><span>Décompte 3 s <small>bip et vibration forte avant le début et la fin de l’échauffement et de chaque série (réglable aussi sur la montre : HIIT › Options › Paramètres)</small></span></label>
   </section>
@@ -516,15 +513,8 @@ function actifOf(sp){
 }
 // choix « au lancement » sans les sports vides (même état = même fichier)
 function actifClean(){const r={};for(const sp of SPORTS){const a=S.actif[sp];if(a&&a.seance)r[sp]={seance:a.seance}}if(defRoute())r.route=defRoute();return r}
-function renderActif(sp){
-  if(!sp){SPORTS.forEach(renderActif);return}
-  const a=actifOf(sp),sel=(f,list,none)=>'<select data-actif="'+sp+'" data-f="'+f+'"><option value="">'+none+'</option>'+
-    list.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===a[f]?' selected':'')+'>'+esc(x.titre)+'</option>').join('')+'</select>';
-  $('act-'+sp).innerHTML='<h3>Au lancement sur la montre</h3>'+
-    '<label class="f">Séance'+sel('seance',seanceOpts(sp),'Aucune')+'</label>'+
-    (sp==='hiit'?'':'<label class="f">Route'+sel('trace',traceOpts(),'Aucune')+'</label>');
-  $('act-'+sp).classList.toggle('one',sp==='hiit');
-}
+// (plus de panneau « Au lancement » : les cases des cartes suffisent)
+function renderActif(){}
 document.querySelector('main').addEventListener('change',e=>{
   const el=e.target.closest('select[data-actif]');if(!el)return;
   const sp=el.dataset.actif,f=el.dataset.f;
