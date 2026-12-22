@@ -95,6 +95,8 @@ button.ic:hover{background:rgba(255,107,107,.12)}
 .card.opt{margin-bottom:16px;padding:6px 16px}
 .rep4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .rep4 input{padding:0 8px;text-align:center}
+.two{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px}
+.two .f.chk{white-space:nowrap;padding:8px 12px}
 .tag{align-self:flex-start;font-size:13px;font-weight:600;color:var(--route);background:rgba(61,155,255,.12);border:1px solid rgba(61,155,255,.35);border-radius:99px;padding:3px 10px}
 .f.chk.wait{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}
 .empty{color:var(--mut);padding:22px;text-align:center;border:1px dashed var(--line2);border-radius:var(--r)}
@@ -525,8 +527,8 @@ function hiitEditor(key,j){
   const tm=(g,gi,f,v)=>'<input type="text" inputmode="numeric" placeholder="mm:ss" data-g="'+gi+'" data-f="'+f+'" value="'+(v?mmssIn(v):'')+'">';
   const nb=(gi,f,v)=>'<input type="number" inputmode="numeric" min="1" data-g="'+gi+'" data-f="'+f+'" value="'+(v||1)+'">';
   return '<div class="ed" data-key="'+key+'" data-sp="hiit"><label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>'+
-  '<label class="f chk wait"><input type="checkbox" data-f="warmup"'+(j.warmup!==false?' checked':'')+'><span>Echauffement 5 min</span></label>'+
-  '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause</span></label>'+
+  '<div class="two"><label class="f chk wait"><input type="checkbox" data-f="warmup"'+(j.warmup!==false?' checked':'')+'><span>Echauffement 5 min</span></label>'+
+  '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause</span></label></div>'+
   (j.groupes||[]).map((g,gi)=>'<div class="blk"><div class="bh"><b>Partie '+(gi+1)+'</b>'+trashBtn('delGroupe','data-g="'+gi+'"','Supprimer la partie')+'</div>'+
     (gi>0?'<label class="f chk wait"><input type="checkbox" data-g="'+gi+'" data-f="pause"'+(g.pause?' checked':'')+'><span>⏸ Pause avant cette partie</span></label>':'')+
     '<div class="rep4">'+fld('Blocs',nb(gi,'sets',g.sets))+fld('Répét.',nb(gi,'n',g.n))+fld('Effort',tm(g,gi,'eff',g.eff))+fld('Récup',tm(g,gi,'rec',g.rec))+'</div>'+
