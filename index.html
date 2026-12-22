@@ -98,6 +98,10 @@ button.ic{width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;a
 button.ic svg{width:20px;height:20px;fill:currentColor}
 button.ic:hover{background:rgba(255,107,107,.12)}
 .card.opt{margin-bottom:16px;padding:6px 16px}
+.card.actif{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card.actif h3{grid-column:1/-1;margin:0;font-size:16px}
+.card.actif select{width:100%}
+@media(max-width:600px){.card.actif{grid-template-columns:1fr}}
 .rep4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .rep4 input{padding:0 8px;text-align:center}
 .two{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px}
@@ -183,6 +187,7 @@ dialog input#tok{width:100%}
 
 <main>
 <div class="panel" id="p-course" role="tabpanel">
+  <section class="card opt actif" id="act-course"></section>
   <section>
     <div class="sh"><h2>Ma VMA</h2></div>
     <div class="card vma">
@@ -205,6 +210,7 @@ dialog input#tok{width:100%}
 </div>
 
 <div class="panel" id="p-velo" role="tabpanel" hidden>
+  <section class="card opt actif" id="act-velo"></section>
   <section>
     <div class="sh"><h2>Séances vélo</h2><button class="pri" data-add="velo">+ Nouvelle séance</button></div>
     <div class="grid" id="lib-velo"></div>
@@ -212,6 +218,7 @@ dialog input#tok{width:100%}
 </div>
 
 <div class="panel" id="p-hiit" role="tabpanel" hidden>
+  <section class="card opt actif" id="act-hiit"></section>
   <section class="card opt">
     <label class="f chk"><input type="checkbox" id="hiitCd" checked><span>Décompte 3 s <small>bip et vibration forte avant le début et la fin de l’échauffement et de chaque série (réglable aussi sur la montre : HIIT › Options › Paramètres)</small></span></label>
   </section>
@@ -275,7 +282,7 @@ const SPORTS=['course','velo','hiit'],SPN={course:'course',velo:'vélo',hiit:'HI
 
 // Plans HIIT : chaque séance HIIT porte sa partie (W1, W2…) ; sans partie = W1.
 const HPLANS={'90d':{nom:'90 days full workout',parties:['W1','W2','W3']}};
-const S={hplanId:'90d',hsem:localStorage.getItem('hiitSem')||'W1',libres:{course:[],velo:[],hiit:[]},vma:null,hiitCd:true,planId:null,sem:+(localStorage.getItem('gpxSem')||1),plans:{},traces:[],pts:{},oldIdx:null,edit:{},loaded:false,
+const S={actif:{},hplanId:'90d',hsem:localStorage.getItem('hiitSem')||'W1',libres:{course:[],velo:[],hiit:[]},vma:null,hiitCd:true,planId:null,sem:+(localStorage.getItem('gpxSem')||1),plans:{},traces:[],pts:{},oldIdx:null,edit:{},loaded:false,
   dirty:[],extra:{}};   // dirty : modifications pas encore envoyées ; extra : fichiers à écrire (null = supprimer)
 
 function setEtat(t,cls){const e=$('etat');e.textContent=t||'';e.className=cls||''}
@@ -445,7 +452,7 @@ function expand(j){
 const curPlan=()=>S.plans[S.planId]||S.plans[Object.keys(S.plans).sort()[0]]||null;
 function dataFiles(){
   return{
-    'data/config.json':JSON.stringify({vma:S.vma,hiitCd:S.hiitCd,hiitPlan:S.hplanId,planId:S.planId,plans:Object.keys(S.plans).sort()}),
+    'data/config.json':JSON.stringify({vma:S.vma,hiitCd:S.hiitCd,hiitPlan:S.hplanId,actif:S.actif,planId:S.planId,plans:Object.keys(S.plans).sort()}),
     'data/libres.json':JSON.stringify(S.libres,null,1),
     'data/traces.json':JSON.stringify(S.traces.map(t=>({id:t.id,nom:t.nom,km:t.km,n:t.n,montre:!!t.montre,ajoute:t.ajoute})),null,1),
     ...Object.fromEntries(Object.values(S.plans).map(p=>['data/plans/'+p.id+'.json',JSON.stringify(p)]))
@@ -453,6 +460,8 @@ function dataFiles(){
 }
 function watchFiles(){
   const p=curPlan(),f={},idx={v:1,plan:p?p.id:null,vma:S.vma,hiitCd:S.hiitCd,maj:0,traces:[],seances:[]};
+  const act={};SPORTS.forEach(sp=>{const a=actifOf(sp);if(a.seance||a.trace)act[sp]=a});
+  if(Object.keys(act).length)idx.actif=act;
   S.traces.filter(t=>t.montre&&S.pts[t.id]).forEach(t=>{
     const a=S.pts[t.id],n=a.length/2,m=Math.max(1,Math.ceil(n/CHW));
     idx.traces.push({id:t.id,nom:t.nom,km:t.km,n,morceaux:m});
@@ -473,6 +482,38 @@ function watchFiles(){
   f['gpxnav/index.json']=JSON.stringify(idx);
   return{f,idx};
 }
+
+/* ---------- séance / route utilisées par la montre quand le sport est choisi ---------- */
+function seanceOpts(sp){
+  const o=[],p=curPlan();
+  if(sp==='course'&&p)p.semaines.forEach((w,wi)=>w.jours.forEach((j,di)=>o.push({id:p.id+'-S'+(wi+1)+'J'+(di+1),titre:'S'+(wi+1)+' J'+(di+1)+' '+(j.titre||'')})));
+  (S.libres[sp]||[]).forEach(j=>o.push({id:sp+'-'+j.id,titre:(sp==='hiit'?partieOf(j)+' · ':'')+(j.titre||'Séance')}));
+  return o;
+}
+const traceOpts=()=>S.traces.filter(t=>t.montre&&S.pts[t.id]).map(t=>({id:t.id,titre:t.nom}));
+// choix encore valable (séance ou trace supprimée = plus de choix)
+function actifOf(sp){
+  const a=S.actif[sp]||{},r={};
+  if(a.seance&&seanceOpts(sp).some(x=>x.id===a.seance))r.seance=a.seance;
+  if(a.trace&&traceOpts().some(x=>x.id===a.trace))r.trace=a.trace;
+  return r;
+}
+function renderActif(sp){
+  if(!sp){SPORTS.forEach(renderActif);return}
+  const a=actifOf(sp),sel=(f,list,none)=>'<select data-actif="'+sp+'" data-f="'+f+'"><option value="">'+none+'</option>'+
+    list.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===a[f]?' selected':'')+'>'+esc(x.titre)+'</option>').join('')+'</select>';
+  $('act-'+sp).innerHTML='<h3>Au lancement sur la montre</h3>'+
+    '<label class="f">Séance'+sel('seance',seanceOpts(sp),'Aucune')+'</label>'+
+    '<label class="f">Route'+sel('trace',traceOpts(),'Aucune')+'</label>';
+}
+document.querySelector('main').addEventListener('change',e=>{
+  const el=e.target.closest('select[data-actif]');if(!el)return;
+  const sp=el.dataset.actif,f=el.dataset.f;
+  if(!need()){renderActif(sp);return}
+  const a=S.actif[sp]=actifOf(sp);
+  if(el.value)a[f]=el.value;else delete a[f];
+  mark((f==='seance'?'Séance':'Route')+' '+SPN[sp]+' au lancement');
+});
 
 /* ---------- modifications et envoi ---------- */
 function need(){
@@ -683,6 +724,7 @@ document.querySelector('main').addEventListener('click',e=>{
 
 /* ---------- course : VMA et plan ---------- */
 function renderPlan(){
+  renderActif('course');
   const ids=Object.keys(S.plans).sort();
   $('planSel').innerHTML=ids.map(id=>'<option value="'+esc(id)+'"'+(id===S.planId?' selected':'')+'>'+esc(id)+' – '+esc(S.plans[id].nom||'')+'</option>').join('');
   $('planSel').hidden=!ids.length;
@@ -715,6 +757,7 @@ function renderHPlan(){
 }
 function renderLibres(sp){
   if(!sp){SPORTS.forEach(renderLibres);return}
+  renderActif(sp);
   const list=S.libres[sp]||[];
   const items=list.map((j,i)=>[j,i]).filter(([j])=>sp!=='hiit'||partieOf(j)===S.hsem);
   if(sp==='hiit')renderHPlan();
@@ -771,6 +814,7 @@ function preview(flat){
   return'<polyline points="'+pts.map(([y,x])=>(8+(x-c)*k*sc).toFixed(1)+','+(88-(y-a)*sc).toFixed(1)).join(' ')+'" fill="none" stroke="#3d9bff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
 }
 function renderTraces(){
+  renderActif();
   const L=S.traces;
   $('trList').innerHTML=L.length?L.map(t=>{const m=Math.max(1,Math.ceil(t.n/CHW));
     return '<div class="card tr" data-id="'+esc(t.id)+'"><svg viewBox="0 0 96 96" aria-hidden="true">'+preview(S.pts[t.id])+'</svg><div><input class="nm" data-f="nom" value="'+esc(t.nom)+'" aria-label="Nom de la trace"><div class="info">'+esc(t.km)+' km · '+esc(t.n)+' points · '+m+' fichier'+(m>1?'s':'')+' montre</div><div class="row"><label class="f chk"><input type="checkbox" data-f="montre"'+(t.montre?' checked':'')+'><span>Sur la montre</span></label><button class="danger" data-act="del">Supprimer</button></div></div></div>'}).join('')
@@ -844,6 +888,7 @@ async function load(){
   S.libres={course:lib?.course||[],velo:lib?.velo||[],hiit:lib?.hiit||[]};
   S.hiitCd=cfg?.hiitCd!==false;$('hiitCd').checked=S.hiitCd;
   if(cfg?.hiitPlan&&HPLANS[cfg.hiitPlan])S.hplanId=cfg.hiitPlan;
+  S.actif=cfg?.actif||{};
   S.loaded=true;$('vma').value=S.vma??'';
   renderPlan();renderLibres();renderTraces();
 }
