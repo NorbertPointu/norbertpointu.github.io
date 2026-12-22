@@ -80,6 +80,8 @@ main{max-width:1100px;margin:auto;padding:18px 16px 60px}
 .weeks button{flex:none;min-width:54px;background:var(--card);border-color:var(--line);color:var(--mut)}
 .weeks button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.day.tap{cursor:pointer;transition:border-color .15s,background .15s}
+.day.tap:hover,.day.tap:active{border-color:var(--acc);background:var(--card2,#1b2027)}
 .day{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
 .day.open{grid-column:1/-1;border-color:var(--acc)}
 .day .k{font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
@@ -586,12 +588,14 @@ document.querySelector('main').addEventListener('input',e=>{
 });
 function card(key,j,sp,kicker){
   const ed=S.edit[key];
-  return '<div class="day'+(ed?' open':'')+'">'+(kicker?'<div class="k">'+kicker+'</div>':'')+'<h3>'+esc((ed||j).titre||'Séance')+'</h3>'+
-    (ed?editor(key,ed,sp):'<ol>'+recapLines(j,sp).join('')+'</ol>'+'<div class="act"><button data-act="edit" data-key="'+key+'">Modifier</button></div>')+'</div>';
+  return '<div class="day'+(ed?' open':' tap')+'"'+(ed?'':' data-open="'+key+'" role="button" tabindex="0" aria-label="Modifier '+esc(j.titre||'la séance')+'"')+'>'+(kicker?'<div class="k">'+kicker+'</div>':'')+'<h3>'+esc((ed||j).titre||'Séance')+'</h3>'+
+    (ed?editor(key,ed,sp):'<ol>'+recapLines(j,sp).join('')+'</ol>')+'</div>';
 }
 // clés : P|plan|semaine|jour ou L|sport|index
 const getJ=key=>{const k=key.split('|');return k[0]==='P'?S.plans[k[1]].semaines[k[2]].jours[k[3]]:S.libres[k[1]][+k[2]]};
 const setJ=(key,j)=>{const k=key.split('|');if(k[0]==='P')S.plans[k[1]].semaines[k[2]].jours[k[3]]=j;else S.libres[k[1]][+k[2]]=j};
+// clavier : Entrée ou espace sur une carte de séance l'ouvre
+document.querySelector('main').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.day[data-open]')){e.preventDefault();e.target.click()}});
 document.querySelector('main').addEventListener('click',e=>{
   const add=e.target.closest('[data-add]');
   if(add){
@@ -604,7 +608,9 @@ document.querySelector('main').addEventListener('click',e=>{
     const key='L|'+sp+'|'+(list.length-1);S.edit[key]={...clone(j),_new:true};
     renderLibres(sp);return;
   }
-  const bt=e.target.closest('button[data-act]');if(!bt)return;
+  // toucher la carte d'une séance l'ouvre (plus de bouton « Modifier »)
+  const tap=!e.target.closest('button,input,select,a')&&e.target.closest('.day[data-open]');
+  const bt=tap?{dataset:{act:'edit',key:tap.dataset.open},closest:()=>null}:e.target.closest('button[data-act]');if(!bt)return;
   const act=bt.dataset.act,box=bt.closest('.ed'),key=bt.dataset.key||box?.dataset.key;
   if(!key||!['edit','cancel','ok','delSeance','addBloc','delBloc','addStep','delStep','addGroupe','delGroupe'].includes(act))return;
   const isL=key.startsWith('L|'),sp=isL?key.split('|')[1]:'course';
