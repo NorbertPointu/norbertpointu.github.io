@@ -83,7 +83,7 @@ main{max-width:1100px;margin:auto;padding:18px 16px 60px}
 .day{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
 .day.open{grid-column:1/-1;border-color:var(--acc)}
 .day .k{font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
-.day ol{margin:0;padding-left:20px;color:#d5dae1}
+.day ol{margin:0;padding-left:0;list-style:none;color:#d5dae1}
 .day li{margin:4px 0}
 .day .act{margin-top:auto;display:flex;gap:8px}
 .pace{color:var(--acc);font-weight:700;white-space:nowrap}
@@ -341,7 +341,7 @@ function expandLibre(j,sp){
 // HIIT : échauffement 5 min (case cochée par défaut), puis des parties
 // {sets : blocs, rest : temps entre blocs, n : répétitions, eff : effort, rec : récup, pause : attente avant la partie}.
 const HIIT_WARM=300;
-const hiitNew=()=>({sets:1,rest:60,n:8,eff:30,rec:30});
+const hiitNew=()=>({sets:1,rest:0,n:8,eff:30,rec:30});
 function expandHiit(j){
   const out=[],G=j.groupes||[];
   if(j.warmup!==false)out.push({type:'footing',duree:HIIT_WARM});
@@ -352,8 +352,8 @@ function expandHiit(j){
       out.push({type:'effort',duree:g.eff||30});
       const lastRep=r===n-1,lastSet=s===sets-1;
       if(!lastRep)out.push({type:'recup',duree:g.rec||0});
-      else if(!lastSet)out.push({type:'recup',duree:g.rest||g.rec||60});
-      else if(nx&&!nx.pause)out.push({type:'recup',duree:g.rest||g.rec||60});
+      else if(!lastSet)out.push({type:'recup',duree:(g.rest>0?g.rest:g.rec)});
+      else if(nx&&!nx.pause)out.push({type:'recup',duree:(g.rest>0?g.rest:g.rec)});
     }
   });
   return out.filter(e=>e.duree>0);
@@ -364,7 +364,7 @@ function hiitTxt(j){
   if(j.warmup!==false)L.push('échauffement 5 min');
   (j.groupes||[]).forEach((g,gi)=>{
     if(gi>0&&g.pause)L.push('<span class="pace">⏸ pause : appui sur la montre</span>');
-    L.push((g.sets>1?g.sets+' × ':'')+(g.n||1)+' × <span class="pace">'+sec(g.eff||30)+'</span> / '+sec(g.rec||0)+(g.sets>1?' · '+mmss(g.rest||60)+' entre blocs':''));
+    L.push((g.sets>1?g.sets+' × ':'')+(g.n||1)+' × <span class="pace">'+sec(g.eff||30)+'</span> / '+sec(g.rec||0)+(g.sets>1&&g.rest>0?' · '+mmss(g.rest)+' entre blocs':''));
   });
   return L;
 }
@@ -495,7 +495,7 @@ function hiitEditor(key,j){
   '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente?' checked':'')+'>Après l’échauffement, attendre un appui sur la montre</label>'+
   (j.groupes||[]).map((g,gi)=>'<div class="blk">'+
     (gi>0?'<label class="f chk wait"><input type="checkbox" data-g="'+gi+'" data-f="pause"'+(g.pause?' checked':'')+'>Pause avant cette partie (attendre un appui sur la montre)</label>':'')+
-    '<div class="rep">'+fld('Blocs',nb(gi,'sets',g.sets))+fld('Entre blocs',tm(g,gi,'rest',g.rest))+fld('Répétitions',nb(gi,'n',g.n))+'</div>'+
+    '<div class="rep">'+fld('Blocs',nb(gi,'sets',g.sets))+fld('Repos en plus entre blocs',tm(g,gi,'rest',g.rest))+fld('Répétitions',nb(gi,'n',g.n))+'</div>'+
     '<div class="rep">'+fld('Effort',tm(g,gi,'eff',g.eff))+fld('Récup',tm(g,gi,'rec',g.rec))+'<div class="f" style="justify-content:flex-end"><button class="ghost" data-act="delGroupe" data-g="'+gi+'">Supprimer</button></div></div>'+
   '</div>').join('')+
   '<div class="row"><button class="ghost" data-act="addGroupe">+ Partie</button><button class="pri" data-act="ok">Valider</button><button class="ghost" data-act="cancel">Annuler</button>'+(key.startsWith('L|')?'<button class="danger" data-act="delSeance">Supprimer la séance</button>':'')+'</div></div>';
@@ -535,7 +535,7 @@ document.querySelector('main').addEventListener('input',e=>{
     const g=j.groupes[+el.dataset.g];
     if(f==='pause'){if(el.checked)g.pause=true;else delete g.pause;return}
     if(f==='sets'||f==='n'){g[f]=Math.max(1,+el.value||0);return}
-    const v=parseDurSec(el.value);el.classList.toggle('bad',v===null);
+    const v=(f==='rest'&&!el.value.trim())?0:parseDurSec(el.value);el.classList.toggle('bad',v===null);
     if(v!==null)g[f]=v;
     return;
   }

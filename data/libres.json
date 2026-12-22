@@ -8,7 +8,7 @@
    "groupes": [
     {
      "sets": 5,
-     "rest": 60,
+     "rest": 0,
      "n": 5,
      "eff": 30,
      "rec": 30
@@ -21,7 +21,7 @@
    "groupes": [
     {
      "sets": 3,
-     "rest": 60,
+     "rest": 0,
      "n": 8,
      "eff": 35,
      "rec": 25
@@ -34,7 +34,7 @@
    "groupes": [
     {
      "sets": 5,
-     "rest": 60,
+     "rest": 0,
      "n": 6,
      "eff": 30,
      "rec": 20
@@ -47,7 +47,7 @@
    "groupes": [
     {
      "sets": 2,
-     "rest": 60,
+     "rest": 0,
      "n": 12,
      "eff": 40,
      "rec": 20
@@ -60,7 +60,7 @@
    "groupes": [
     {
      "sets": 2,
-     "rest": 60,
+     "rest": 0,
      "n": 10,
      "eff": 40,
      "rec": 20
@@ -68,7 +68,7 @@
     {
      "pause": true,
      "sets": 4,
-     "rest": 60,
+     "rest": 0,
      "n": 2,
      "eff": 20,
      "rec": 10
