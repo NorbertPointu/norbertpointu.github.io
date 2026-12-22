@@ -249,7 +249,7 @@ dialog input#tok{width:100%}
     <div class="sh"><h2>Mes routes</h2></div>
     <div class="grid" id="trList"></div>
     <div class="row addrow"><label class="file">+ Ajouter des GPX<input id="gpx" type="file" accept=".gpx,application/gpx+xml" multiple></label></div>
-    <p class="note" style="margin:10px 0 0">La case verte = route envoyée sur la montre. Toucher une route la déplie ; la toucher à nouveau permet de la renommer.</p>
+    <p class="note" style="margin:10px 0 0">Toutes les routes vont sur la montre. La case verte = la route chargée par défaut (course et vélo) ; une seule, ou aucune. Toucher une route la déplie ; la toucher à nouveau permet de la renommer.</p>
   </section>
 </div>
 </main>
@@ -476,7 +476,7 @@ function watchFiles(){
   const p=curPlan(),f={},idx={v:1,plan:p?p.id:null,vma:S.vma,hiitCd:S.hiitCd,maj:0,traces:[],seances:[]};
   const act={};SPORTS.forEach(sp=>{const a=actifOf(sp);if(a.seance||a.trace)act[sp]=a});
   if(Object.keys(act).length)idx.actif=act;
-  S.traces.filter(t=>t.montre&&S.pts[t.id]).forEach(t=>{
+  S.traces.filter(t=>S.pts[t.id]).forEach(t=>{
     const a=S.pts[t.id],n=a.length/2,m=Math.max(1,Math.ceil(n/CHW));
     idx.traces.push({id:t.id,nom:t.nom,km:t.km,n,morceaux:m});
     for(let k=0;k<m;k++)f['gpxnav/traces/'+t.id+'/'+k+'.json']=JSON.stringify({id:t.id,k,pts:a.slice(k*CHW*2,(k+1)*CHW*2)});
@@ -504,16 +504,18 @@ function seanceOpts(sp){
   (S.libres[sp]||[]).forEach(j=>o.push({id:sp+'-'+j.id,titre:(sp==='hiit'?partieOf(j)+' · ':'')+(j.titre||'Séance')}));
   return o;
 }
-const traceOpts=()=>S.traces.filter(t=>t.montre&&S.pts[t.id]).map(t=>({id:t.id,titre:t.nom}));
+const traceOpts=()=>S.traces.filter(t=>S.pts[t.id]).map(t=>({id:t.id,titre:t.nom}));
+// Une seule route par défaut (ou aucune), pour la course et le vélo (pas de navigation en HIIT).
+const defRoute=()=>S.actif.route&&traceOpts().some(x=>x.id===S.actif.route)?S.actif.route:null;
 // choix encore valable (séance ou trace supprimée = plus de choix)
 function actifOf(sp){
   const a=S.actif[sp]||{},r={};
   if(a.seance&&seanceOpts(sp).some(x=>x.id===a.seance))r.seance=a.seance;
-  if(sp!=='hiit'&&a.trace&&traceOpts().some(x=>x.id===a.trace))r.trace=a.trace;   // pas de navigation en HIIT
+  if(sp!=='hiit'&&defRoute())r.trace=defRoute();   // pas de navigation en HIIT
   return r;
 }
 // choix « au lancement » sans les sports vides (même état = même fichier)
-function actifClean(){const r={};for(const[sp,a]of Object.entries(S.actif||{}))if(a&&(a.seance||a.trace))r[sp]=a;return r}
+function actifClean(){const r={};for(const sp of SPORTS){const a=S.actif[sp];if(a&&a.seance)r[sp]={seance:a.seance}}if(defRoute())r.route=defRoute();return r}
 function renderActif(sp){
   if(!sp){SPORTS.forEach(renderActif);return}
   const a=actifOf(sp),sel=(f,list,none)=>'<select data-actif="'+sp+'" data-f="'+f+'"><option value="">'+none+'</option>'+
@@ -527,8 +529,8 @@ document.querySelector('main').addEventListener('change',e=>{
   const el=e.target.closest('select[data-actif]');if(!el)return;
   const sp=el.dataset.actif,f=el.dataset.f;
   if(!need()){renderActif(sp);return}
-  const a=S.actif[sp]=actifOf(sp);
-  if(el.value)a[f]=el.value;else delete a[f];
+  if(f==='trace'){if(el.value)S.actif.route=el.value;else delete S.actif.route;renderTraces()}
+  else{const a=S.actif[sp]={seance:actifOf(sp).seance};if(el.value)a.seance=el.value;else delete a.seance}
   mark((f==='seance'?'Séance':'Route')+' '+SPN[sp]+' au lancement');
   if(f==='seance'){if(sp==='course')renderPlan();renderLibres(sp)}
 });
@@ -763,7 +765,7 @@ document.querySelector('main').addEventListener('click',e=>{
   }
   if(act==='actif'&&key){
     if(!need())return;
-    const sp=keySport(key),id=watchIdOf(key),a=S.actif[sp]=actifOf(sp);
+    const sp=keySport(key),id=watchIdOf(key),a=S.actif[sp]={seance:actifOf(sp).seance};
     if(a.seance===id)delete a.seance;else a.seance=id;
     mark(a.seance?'Séance '+SPN[sp]+' en cours sur la montre':'Plus de séance '+SPN[sp]+' en cours');
     renderActif(sp);if(sp==='course')renderPlan();renderLibres(sp);return;
@@ -895,10 +897,10 @@ function renderTraces(){
   renderActif();
   const L=S.traces;
   $('trList').innerHTML=L.length?L.map(t=>{const m=Math.max(1,Math.ceil(t.n/CHW)),id=esc(t.id),un=S.trUn.has(t.id),ed=S.trEd===t.id;
-    const lab=t.montre?'Sur la montre':'Pas sur la montre';
+    const def=defRoute()===t.id,lab=def?'Route par défaut sur la montre':'Mettre comme route par défaut';
     return '<div class="day tr2'+(ed?' open':' tap')+'" data-tr="'+id+'"'+(ed?'':' role="button" tabindex="0"')+'>'+
       '<div class="dh">'+chevBtn('trFold','data-tr-id="'+id+'"',un||ed)+'<h3>'+esc(t.nom)+'</h3>'+
-      '<button class="ic chk'+(t.montre?' on':'')+'" data-act="trMontre" data-tr-id="'+id+'" aria-pressed="'+!!t.montre+'" aria-label="'+lab+'" title="'+lab+'">'+(t.montre?CHK_ON:CHK_OFF)+'</button>'+
+      '<button class="ic chk'+(def?' on':'')+'" data-act="trDef" data-tr-id="'+id+'" aria-pressed="'+def+'" aria-label="'+lab+'" title="'+lab+'">'+(def?CHK_ON:CHK_OFF)+'</button>'+
       trashBtn('trDel','data-tr-id="'+id+'"','Supprimer la route')+'</div>'+
       (ed?'<div class="ed"><label class="f ttl">Nom<input data-f="trNom" value="'+esc(t.nom)+'"></label><div class="row"><button class="pri" data-act="trOk" data-tr-id="'+id+'">Valider</button><button class="ghost" data-act="trCancel" data-tr-id="'+id+'">Annuler</button></div></div>':'')+
       (un||ed?'<div class="trb"><svg viewBox="0 0 96 96" aria-hidden="true">'+preview(S.pts[t.id])+'</svg><div class="info">'+esc(t.km)+' km<br>'+esc(t.n)+' points<br>'+m+' fichier'+(m>1?'s':'')+' montre</div></div>':'')+
@@ -917,7 +919,7 @@ $('trList').addEventListener('click',e=>{
   if(act==='trEdit'){S.trEd=id;renderTraces();card.parentNode.querySelector('[data-f=trNom]')?.focus();return}
   if(act==='trOk'){const v=card.querySelector('[data-f=trNom]').value.trim().slice(0,60);S.trEd=null;
     if(v&&v!==t.nom){t.nom=v;mark('Route « '+t.nom+' » renommée')}renderTraces();return}
-  if(act==='trMontre'){t.montre=!t.montre;renderTraces();mark('Route « '+t.nom+' » '+(t.montre?'sur la montre':'retirée de la montre'));return}
+  if(act==='trDef'){if(defRoute()===id)delete S.actif.route;else S.actif.route=id;renderTraces();mark(S.actif.route?'Route par défaut : « '+t.nom+' »':'Plus de route par défaut');return}
   if(act==='trDel'){
     if(!confirm('Supprimer la route « '+t.nom+' » ?'))return;
     S.traces=S.traces.filter(x=>x.id!==id);S.trUn.delete(id);renderTraces();
@@ -983,6 +985,7 @@ async function load(){
   S.hiitCd=cfg?.hiitCd!==false;$('hiitCd').checked=S.hiitCd;
   if(cfg?.hiitPlan&&HPLANS[cfg.hiitPlan])S.hplanId=cfg.hiitPlan;
   S.actif=cfg?.actif||{};
+  if(!S.actif.route)S.actif.route=S.actif.course?.trace||S.actif.velo?.trace;if(!S.actif.route)delete S.actif.route;
   S.loaded=true;$('vma').value=S.vma??'';
   if(!S.dirty.length)markBase();
   renderPlan();renderLibres();renderTraces();
