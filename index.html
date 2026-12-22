@@ -90,7 +90,8 @@ main{max-width:1100px;margin:auto;padding:18px 16px 60px}
 .day .act{margin-top:auto;display:flex;gap:8px}
 .pace{color:var(--acc);font-weight:700;white-space:nowrap}
 .day li.pz,.day .pz{color:var(--route);font-weight:700}
-.bh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:14px;color:var(--mut)}
+.bh .pzb{margin-left:auto;min-height:44px;font-size:15px;white-space:nowrap}
+.bh{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:6px;font-size:14px;color:var(--mut)}
 button.ic{width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--line2);border-radius:12px;color:#ff6b6b;flex:none}
 button.ic svg{width:20px;height:20px;fill:currentColor}
 button.ic:hover{background:rgba(255,107,107,.12)}
@@ -400,10 +401,23 @@ function markWait(out,j){
   for(let i=first-1;i>=0;i--)if(out[i].type==='footing'){out[i].attendre=true;break}
   return out;
 }
+// Course : une case « Pause » par bloc (à partir du 2e). Sans choix enregistré, le bloc du
+// premier effort a sa pause (sauf si l'ancienne case unique était décochée).
+const firstEffBloc=j=>j.blocs.findIndex(b=>b.steps.some(st=>st.k==='effort'||st.k==='course'));
+function blocPause(j,bi){
+  const b=j.blocs[bi];if(bi<1)return false;
+  if(b.pause!==undefined)return !!b.pause;
+  return bi===firstEffBloc(j)&&j.attente!==false;
+}
 // Course : allures depuis la VMA.
 function expand(j){
   const out=[];
-  for(const b of j.blocs){const sets=b.sets||1,n=b.n||1;
+  for(const[bi,b]of j.blocs.entries()){const sets=b.sets||1,n=b.n||1;
+    if(blocPause(j,bi)){
+      const last=out[out.length-1];
+      if(last&&last.type==='footing'&&!last.attendre)last.attendre=true;   // fin d'échauffement : on attend l'appui
+      else out.push({type:'recup',duree:1,attendre:true,pause:true});
+    }
     for(let s=0;s<sets;s++){
       for(let r=0;r<n;r++)b.steps.forEach((st,i)=>{
         const p=paceOf(st.v),e={type:st.k};
@@ -438,12 +452,12 @@ function watchFiles(){
   if(p)p.semaines.forEach((w,wi)=>w.jours.forEach((j,di)=>{
     const id=p.id+'-S'+(wi+1)+'J'+(di+1),titre='S'+(wi+1)+' J'+(di+1)+' '+(j.titre||'');
     idx.seances.push({id,titre,sport:'course'});
-    f['gpxnav/seances/'+id+'.json']=JSON.stringify({id,titre,sport:'course',etapes:markWait(expand(j),j)});
+    f['gpxnav/seances/'+id+'.json']=JSON.stringify({id,titre,sport:'course',etapes:expand(j)});
   }));
   SPORTS.forEach(sp=>(S.libres[sp]||[]).forEach(j=>{
     const id=sp+'-'+j.id,titre=j.titre||'Séance';
     idx.seances.push({id,titre,sport:sp});
-    f['gpxnav/seances/'+id+'.json']=JSON.stringify({id,titre,sport:sp,etapes:markWait(sp==='course'?expand(j):sp==='hiit'?expandHiit(j):expandLibre(j,sp),j)});
+    f['gpxnav/seances/'+id+'.json']=JSON.stringify({id,titre,sport:sp,etapes:sp==='course'?expand(j):markWait(sp==='hiit'?expandHiit(j):expandLibre(j,sp),j)});
   }));
   const same=S.oldIdx&&JSON.stringify({...S.oldIdx,maj:0})===JSON.stringify(idx);
   idx.maj=same?S.oldIdx.maj:Math.floor(Date.now()/1000);
@@ -517,6 +531,8 @@ function parseDur(v){
 // Récap d'une séance : la ligne « ⏸ Pause » se place juste avant le premier effort (après l'échauffement).
 function recapLines(j,sp){
   const hi=sp==='hiit'&&j.groupes;
+  const PZ='<li class="pz">⏸ Pause</li>';
+  if(sp==='course')return j.blocs.flatMap((b,bi)=>(blocPause(j,bi)?[PZ]:[]).concat('<li>'+blocTxt(b,sp)+'</li>'));
   const L=(hi?hiitTxt(j):j.blocs.map(b=>blocTxt(b,sp))).map(t=>'<li>'+t+'</li>');
   if(j.attente===false)return L;
   let at;
@@ -555,8 +571,10 @@ function editor(key,j,sp){
     return d+t+fld('% VMA','<input type="number" inputmode="numeric" min="0" max="120"'+a+' data-f="v" value="'+(s.v||'')+'">')+
       '<label class="f chk"><input type="checkbox"'+a+' data-f="eq"'+(s.eq?' checked':'')+'><span>= effort</span></label>';};
   return '<div class="ed" data-key="'+key+'" data-sp="'+sp+'"><label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>'+
-  '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause</span></label>'+
-  j.blocs.map((b,bi)=>'<div class="blk"><div class="bh"><b>Bloc '+(bi+1)+'</b>'+trashBtn('delBloc','data-b="'+bi+'"','Supprimer le bloc')+'</div><div class="rep">'+
+  (sp==='course'?'':'<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause</span></label>')+
+  j.blocs.map((b,bi)=>'<div class="blk"><div class="bh"><b>Bloc '+(bi+1)+'</b>'+
+      (sp==='course'&&bi>0?'<label class="f chk pzb"><input type="checkbox" data-b="'+bi+'" data-f="pause"'+(blocPause(j,bi)?' checked':'')+'><span>⏸ Pause avant</span></label>':'')+
+      trashBtn('delBloc','data-b="'+bi+'"','Supprimer le bloc')+'</div><div class="rep">'+
       fld('Répétitions','<input type="number" inputmode="numeric" min="1" data-b="'+bi+'" data-f="n" value="'+(b.n||1)+'">')+
       fld('Séries','<input type="number" inputmode="numeric" min="1" data-b="'+bi+'" data-f="sets" value="'+(b.sets||1)+'">')+
       fld('Entre séries','<input type="text" inputmode="numeric" placeholder="mm:ss" data-b="'+bi+'" data-f="rest" value="'+(b.rest?mmssIn(b.rest):'')+'">')+'</div>'+
@@ -580,6 +598,7 @@ document.querySelector('main').addEventListener('input',e=>{
     return;
   }
   const b=j.blocs[+el.dataset.b];
+  if(f==='pause'){b.pause=el.checked;return}
   if(el.dataset.s===undefined){
     if(f==='rest'){const v=parseDur(el.value);el.classList.toggle('bad',v===null);if(v!==null)b.rest=v;return}
     b[f]=Math.max(1,+el.value||0);return}
