@@ -92,6 +92,9 @@ main{max-width:1100px;margin:auto;padding:18px 16px 60px}
 button.ic{width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--line2);border-radius:12px;color:#ff6b6b;flex:none}
 button.ic svg{width:20px;height:20px;fill:currentColor}
 button.ic:hover{background:rgba(255,107,107,.12)}
+.card.opt{margin-bottom:16px;padding:6px 16px}
+.rep4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rep4 input{padding:0 8px;text-align:center}
 .tag{align-self:flex-start;font-size:13px;font-weight:600;color:var(--route);background:rgba(61,155,255,.12);border:1px solid rgba(61,155,255,.35);border-radius:99px;padding:3px 10px}
 .f.chk.wait{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}
 .empty{color:var(--mut);padding:22px;text-align:center;border:1px dashed var(--line2);border-radius:var(--r)}
@@ -197,6 +200,9 @@ dialog input#tok{width:100%}
 </div>
 
 <div class="panel" id="p-hiit" role="tabpanel" hidden>
+  <section class="card opt">
+    <label class="f chk"><input type="checkbox" id="hiitCd" checked><span>Décompte 3 s <small>bip et vibration forte avant le début et la fin de l’échauffement et de chaque série (réglable aussi sur la montre : HIIT › Options › Paramètres)</small></span></label>
+  </section>
   <section>
     <div class="sh"><h2>Séances HIIT</h2><button class="pri" data-add="hiit">+ Nouvelle séance</button></div>
     <div class="grid" id="lib-hiit"></div>
@@ -252,7 +258,7 @@ let TOKEN=localStorage.getItem('gpxToken')||'';
 const CHW=1000; // points par fichier pour la montre (au-delà la Venu 2 Plus refuse le fichier)
 const SPORTS=['course','velo','hiit'],SPN={course:'course',velo:'vélo',hiit:'HIIT'};
 
-const S={libres:{course:[],velo:[],hiit:[]},vma:null,planId:null,sem:+(localStorage.getItem('gpxSem')||1),plans:{},traces:[],pts:{},oldIdx:null,edit:{},loaded:false,
+const S={libres:{course:[],velo:[],hiit:[]},vma:null,hiitCd:true,planId:null,sem:+(localStorage.getItem('gpxSem')||1),plans:{},traces:[],pts:{},oldIdx:null,edit:{},loaded:false,
   dirty:[],extra:{}};   // dirty : modifications pas encore envoyées ; extra : fichiers à écrire (null = supprimer)
 
 function setEtat(t,cls){const e=$('etat');e.textContent=t||'';e.className=cls||''}
@@ -409,14 +415,14 @@ function expand(j){
 const curPlan=()=>S.plans[S.planId]||S.plans[Object.keys(S.plans).sort()[0]]||null;
 function dataFiles(){
   return{
-    'data/config.json':JSON.stringify({vma:S.vma,planId:S.planId,plans:Object.keys(S.plans).sort()}),
+    'data/config.json':JSON.stringify({vma:S.vma,hiitCd:S.hiitCd,planId:S.planId,plans:Object.keys(S.plans).sort()}),
     'data/libres.json':JSON.stringify(S.libres,null,1),
     'data/traces.json':JSON.stringify(S.traces.map(t=>({id:t.id,nom:t.nom,km:t.km,n:t.n,montre:!!t.montre,ajoute:t.ajoute})),null,1),
     ...Object.fromEntries(Object.values(S.plans).map(p=>['data/plans/'+p.id+'.json',JSON.stringify(p)]))
   };
 }
 function watchFiles(){
-  const p=curPlan(),f={},idx={v:1,plan:p?p.id:null,vma:S.vma,maj:0,traces:[],seances:[]};
+  const p=curPlan(),f={},idx={v:1,plan:p?p.id:null,vma:S.vma,hiitCd:S.hiitCd,maj:0,traces:[],seances:[]};
   S.traces.filter(t=>t.montre&&S.pts[t.id]).forEach(t=>{
     const a=S.pts[t.id],n=a.length/2,m=Math.max(1,Math.ceil(n/CHW));
     idx.traces.push({id:t.id,nom:t.nom,km:t.km,n,morceaux:m});
@@ -520,11 +526,10 @@ function hiitEditor(key,j){
   const nb=(gi,f,v)=>'<input type="number" inputmode="numeric" min="1" data-g="'+gi+'" data-f="'+f+'" value="'+(v||1)+'">';
   return '<div class="ed" data-key="'+key+'" data-sp="hiit"><label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>'+
   '<label class="f chk wait"><input type="checkbox" data-f="warmup"'+(j.warmup!==false?' checked':'')+'><span>Echauffement 5 min</span></label>'+
-  '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause <small>après l’échauffement, la montre attend un appui</small></span></label>'+
+  '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause</span></label>'+
   (j.groupes||[]).map((g,gi)=>'<div class="blk"><div class="bh"><b>Partie '+(gi+1)+'</b>'+trashBtn('delGroupe','data-g="'+gi+'"','Supprimer la partie')+'</div>'+
-    (gi>0?'<label class="f chk wait"><input type="checkbox" data-g="'+gi+'" data-f="pause"'+(g.pause?' checked':'')+'><span>⏸ Pause avant cette partie <small>la montre attend un appui</small></span></label>':'')+
-    '<div class="rep">'+fld('Blocs',nb(gi,'sets',g.sets))+fld('Répétitions',nb(gi,'n',g.n))+'</div>'+
-    '<div class="rep">'+fld('Effort',tm(g,gi,'eff',g.eff))+fld('Récup',tm(g,gi,'rec',g.rec))+'</div>'+
+    (gi>0?'<label class="f chk wait"><input type="checkbox" data-g="'+gi+'" data-f="pause"'+(g.pause?' checked':'')+'><span>⏸ Pause avant cette partie</span></label>':'')+
+    '<div class="rep4">'+fld('Blocs',nb(gi,'sets',g.sets))+fld('Répét.',nb(gi,'n',g.n))+fld('Effort',tm(g,gi,'eff',g.eff))+fld('Récup',tm(g,gi,'rec',g.rec))+'</div>'+
   '</div>').join('')+
   '<div class="row"><button class="ghost" data-act="addGroupe">+ Partie</button><button class="pri" data-act="ok">Valider</button><button class="ghost" data-act="cancel">Annuler</button>'+(key.startsWith('L|')?'<button class="danger" data-act="delSeance">Supprimer la séance</button>':'')+'</div></div>';
 }
@@ -543,7 +548,7 @@ function editor(key,j,sp){
     return d+t+fld('% VMA','<input type="number" inputmode="numeric" min="0" max="120"'+a+' data-f="v" value="'+(s.v||'')+'">')+
       '<label class="f chk"><input type="checkbox"'+a+' data-f="eq"'+(s.eq?' checked':'')+'><span>= effort</span></label>';};
   return '<div class="ed" data-key="'+key+'" data-sp="'+sp+'"><label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>'+
-  '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause <small>après l’échauffement, la montre attend un appui</small></span></label>'+
+  '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause</span></label>'+
   j.blocs.map((b,bi)=>'<div class="blk"><div class="bh"><b>Bloc '+(bi+1)+'</b>'+trashBtn('delBloc','data-b="'+bi+'"','Supprimer le bloc')+'</div><div class="rep">'+
       fld('Répétitions','<input type="number" inputmode="numeric" min="1" data-b="'+bi+'" data-f="n" value="'+(b.n||1)+'">')+
       fld('Séries','<input type="number" inputmode="numeric" min="1" data-b="'+bi+'" data-f="sets" value="'+(b.sets||1)+'">')+
@@ -757,6 +762,10 @@ $('tokOk').addEventListener('click',async()=>{
   }catch(e){TOKEN=old;setEtat(errTxt(e),'err')}
 });
 
+$('hiitCd').addEventListener('change',e=>{
+  if(!need()){e.target.checked=S.hiitCd;return}
+  S.hiitCd=e.target.checked;mark('Décompte HIIT '+(S.hiitCd?'activé':'désactivé'));
+});
 /* ---------- chargement ---------- */
 async function load(){
   const[cfg,trs,idx,lib]=await Promise.all(['data/config.json','data/traces.json','gpxnav/index.json','data/libres.json'].map(p=>getFile(p).catch(e=>{if(e.status===401)throw e;return null})));
@@ -767,6 +776,7 @@ async function load(){
   if(!S.planId||!S.plans[S.planId])S.planId=Object.keys(S.plans).sort()[0]||null;
   await Promise.all(S.traces.map(async t=>{if(!S.pts[t.id]){const d=await getFile('data/traces/'+t.id+'.json').catch(()=>null);if(d)S.pts[t.id]=d.pts}}));
   S.libres={course:lib?.course||[],velo:lib?.velo||[],hiit:lib?.hiit||[]};
+  S.hiitCd=cfg?.hiitCd!==false;$('hiitCd').checked=S.hiitCd;
   S.loaded=true;$('vma').value=S.vma??'';
   renderPlan();renderLibres();renderTraces();
 }
