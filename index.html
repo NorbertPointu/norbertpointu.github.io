@@ -88,7 +88,7 @@ main{max-width:1100px;margin:auto;padding:18px 16px 60px}
 .day .act{margin-top:auto;display:flex;gap:8px}
 .pace{color:var(--acc);font-weight:700;white-space:nowrap}
 .tag{align-self:flex-start;font-size:13px;font-weight:600;color:var(--route);background:rgba(61,155,255,.12);border:1px solid rgba(61,155,255,.35);border-radius:99px;padding:3px 10px}
-.chk.wait{white-space:normal;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}
+.f.chk.wait{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}
 .empty{color:var(--mut);padding:22px;text-align:center;border:1px dashed var(--line2);border-radius:var(--r)}
 
 /* ---------- éditeur ---------- */
@@ -101,7 +101,10 @@ main{max-width:1100px;margin:auto;padding:18px 16px 60px}
 .step{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:end;padding-top:10px;border-top:1px solid var(--line)}
 .step .fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
 .step .x{width:44px;padding:0;color:var(--mut)}
-.chk{flex-direction:row;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:15px;white-space:nowrap}
+.f.chk{flex-direction:row;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:15px;line-height:1.3;cursor:pointer}
+.f.chk input{width:22px;height:22px;min-height:0;flex:none;margin:0;padding:0;accent-color:var(--acc)}
+.f.chk span{flex:1;min-width:0}
+.f.chk small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .row>button{flex:1 1 auto}
 
@@ -303,7 +306,7 @@ const effTime=st=>{const p=paceOf(st.v);return st.d&&p?st.d*p/1000:(st.t||0)};
 function stepTxt(st,prev,sp){
   if(sp==='velo'||sp==='hiit'){
     const what=st.d?(st.d>=1000?st.d/1000+' km':st.d+' m'):dur(st.t||0);
-    const nom={footing:sp==='hiit'?'échauffement':'roulage',effort:'effort',recup:'récup',course:'retour au calme'}[st.k]||st.k;
+    const nom={footing:sp==='hiit'?'Echauffement':'roulage',effort:'effort',recup:'récup',course:'retour au calme'}[st.k]||st.k;
     return nom+' '+what+(sp==='velo'&&st.kmh?' à <span class="pace">'+st.kmh+' km/h</span>':'');
   }
   if(st.k==='recup'){
@@ -361,7 +364,7 @@ function expandHiit(j){
 const sec=t=>t%60?(t>=60?mmss(t):t+' s'):(t/60)+' min';
 function hiitTxt(j){
   const L=[];
-  if(j.warmup!==false)L.push('échauffement 5 min');
+  if(j.warmup!==false)L.push('Echauffement 5 min');
   (j.groupes||[]).forEach((g,gi)=>{
     if(gi>0&&g.pause)L.push('<span class="pace">⏸ pause : appui sur la montre</span>');
     L.push((g.sets>1?g.sets+' × ':'')+(g.n||1)+' × <span class="pace">'+sec(g.eff||30)+'</span> / '+sec(g.rec||0)+(g.sets>1&&g.rest>0?' · '+mmss(g.rest)+' entre blocs':''));
@@ -371,9 +374,10 @@ function hiitTxt(j){
 // Option « attente » : la dernière étape d'échauffement (footing avant le premier effort)
 // ne s'arrête pas seule : la montre attend un appui sur l'écran.
 function markWait(out,j){
-  if(!j.attente)return out;
+  if(j.attente===false)return out;
   const first=out.findIndex(e=>e.type==='effort'||e.type==='course');
-  for(let i=(first<0?out.length:first)-1;i>=0;i--)if(out[i].type==='footing'){out[i].attendre=true;break}
+  if(first<0)return out;   // pas d'effort : rien à attendre
+  for(let i=first-1;i>=0;i--)if(out[i].type==='footing'){out[i].attendre=true;break}
   return out;
 }
 // Course : allures depuis la VMA.
@@ -491,10 +495,10 @@ function hiitEditor(key,j){
   const tm=(g,gi,f,v)=>'<input type="text" inputmode="numeric" placeholder="mm:ss" data-g="'+gi+'" data-f="'+f+'" value="'+(v?mmssIn(v):'')+'">';
   const nb=(gi,f,v)=>'<input type="number" inputmode="numeric" min="1" data-g="'+gi+'" data-f="'+f+'" value="'+(v||1)+'">';
   return '<div class="ed" data-key="'+key+'" data-sp="hiit"><label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>'+
-  '<label class="f chk wait"><input type="checkbox" data-f="warmup"'+(j.warmup!==false?' checked':'')+'>Échauffement 5 min</label>'+
-  '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente?' checked':'')+'>Après l’échauffement, attendre un appui sur la montre</label>'+
+  '<label class="f chk wait"><input type="checkbox" data-f="warmup"'+(j.warmup!==false?' checked':'')+'><span>Echauffement 5 min</span></label>'+
+  '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause <small>après l’échauffement, la montre attend un appui</small></span></label>'+
   (j.groupes||[]).map((g,gi)=>'<div class="blk">'+
-    (gi>0?'<label class="f chk wait"><input type="checkbox" data-g="'+gi+'" data-f="pause"'+(g.pause?' checked':'')+'>Pause avant cette partie (attendre un appui sur la montre)</label>':'')+
+    (gi>0?'<label class="f chk wait"><input type="checkbox" data-g="'+gi+'" data-f="pause"'+(g.pause?' checked':'')+'><span>⏸ Pause avant cette partie <small>la montre attend un appui</small></span></label>':'')+
     '<div class="rep">'+fld('Blocs',nb(gi,'sets',g.sets))+fld('Repos en plus entre blocs',tm(g,gi,'rest',g.rest))+fld('Répétitions',nb(gi,'n',g.n))+'</div>'+
     '<div class="rep">'+fld('Effort',tm(g,gi,'eff',g.eff))+fld('Récup',tm(g,gi,'rec',g.rec))+'<div class="f" style="justify-content:flex-end"><button class="ghost" data-act="delGroupe" data-g="'+gi+'">Supprimer</button></div></div>'+
   '</div>').join('')+
@@ -513,9 +517,9 @@ function editor(key,j,sp){
     if(sp==='hiit')return t;
     if(sp==='velo')return d+t+fld('km/h','<input type="number" inputmode="decimal" min="0" max="80" step="0.5"'+a+' data-f="kmh" value="'+(s.kmh||'')+'">');
     return d+t+fld('% VMA','<input type="number" inputmode="numeric" min="0" max="120"'+a+' data-f="v" value="'+(s.v||'')+'">')+
-      '<label class="f chk"><input type="checkbox"'+a+' data-f="eq"'+(s.eq?' checked':'')+'>= effort</label>';};
+      '<label class="f chk"><input type="checkbox"'+a+' data-f="eq"'+(s.eq?' checked':'')+'><span>= effort</span></label>';};
   return '<div class="ed" data-key="'+key+'" data-sp="'+sp+'"><label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>'+
-  '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente?' checked':'')+'>Après l’échauffement, attendre un appui sur la montre</label>'+
+  '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause <small>après l’échauffement, la montre attend un appui</small></span></label>'+
   j.blocs.map((b,bi)=>'<div class="blk"><div class="rep">'+
       fld('Répétitions','<input type="number" inputmode="numeric" min="1" data-b="'+bi+'" data-f="n" value="'+(b.n||1)+'">')+
       fld('Séries','<input type="number" inputmode="numeric" min="1" data-b="'+bi+'" data-f="sets" value="'+(b.sets||1)+'">')+
@@ -529,7 +533,7 @@ document.querySelector('main').addEventListener('input',e=>{
   const el=e.target,box=el.closest('.ed');if(!box)return;
   const j=S.edit[box.dataset.key],f=el.dataset.f;
   if(f==='titre'){j.titre=el.value;return}
-  if(f==='attente'){if(el.checked)j.attente=true;else delete j.attente;return}
+  if(f==='attente'){if(el.checked)delete j.attente;else j.attente=false;return}
   if(f==='warmup'){if(el.checked)delete j.warmup;else j.warmup=false;return}
   if(el.dataset.g!==undefined){
     const g=j.groupes[+el.dataset.g];
@@ -552,7 +556,7 @@ document.querySelector('main').addEventListener('input',e=>{
 function card(key,j,sp,kicker){
   const ed=S.edit[key];
   return '<div class="day'+(ed?' open':'')+'">'+(kicker?'<div class="k">'+kicker+'</div>':'')+'<h3>'+esc((ed||j).titre||'Séance')+'</h3>'+
-    (ed?editor(key,ed,sp):'<ol>'+(sp==='hiit'&&j.groupes?hiitTxt(j):j.blocs.map(b=>blocTxt(b,sp))).map(t=>'<li>'+t+'</li>').join('')+'</ol>'+(j.attente?'<div class="tag">⏸ Attente d’un appui après l’échauffement</div>':'')+'<div class="act"><button data-act="edit" data-key="'+key+'">Modifier</button></div>')+'</div>';
+    (ed?editor(key,ed,sp):'<ol>'+(sp==='hiit'&&j.groupes?hiitTxt(j):j.blocs.map(b=>blocTxt(b,sp))).map(t=>'<li>'+t+'</li>').join('')+'</ol>'+(j.attente!==false?'<div class="tag">⏸ Pause</div>':'')+'<div class="act"><button data-act="edit" data-key="'+key+'">Modifier</button></div>')+'</div>';
 }
 // clés : P|plan|semaine|jour ou L|sport|index
 const getJ=key=>{const k=key.split('|');return k[0]==='P'?S.plans[k[1]].semaines[k[2]].jours[k[3]]:S.libres[k[1]][+k[2]]};
@@ -674,7 +678,7 @@ function preview(flat){
 function renderTraces(){
   const L=S.traces;
   $('trList').innerHTML=L.length?L.map(t=>{const m=Math.max(1,Math.ceil(t.n/CHW));
-    return '<div class="card tr" data-id="'+esc(t.id)+'"><svg viewBox="0 0 96 96" aria-hidden="true">'+preview(S.pts[t.id])+'</svg><div><input class="nm" data-f="nom" value="'+esc(t.nom)+'" aria-label="Nom de la trace"><div class="info">'+esc(t.km)+' km · '+esc(t.n)+' points · '+m+' fichier'+(m>1?'s':'')+' montre</div><div class="row"><label class="f chk"><input type="checkbox" data-f="montre"'+(t.montre?' checked':'')+'>Sur la montre</label><button class="danger" data-act="del">Supprimer</button></div></div></div>'}).join('')
+    return '<div class="card tr" data-id="'+esc(t.id)+'"><svg viewBox="0 0 96 96" aria-hidden="true">'+preview(S.pts[t.id])+'</svg><div><input class="nm" data-f="nom" value="'+esc(t.nom)+'" aria-label="Nom de la trace"><div class="info">'+esc(t.km)+' km · '+esc(t.n)+' points · '+m+' fichier'+(m>1?'s':'')+' montre</div><div class="row"><label class="f chk"><input type="checkbox" data-f="montre"'+(t.montre?' checked':'')+'><span>Sur la montre</span></label><button class="danger" data-act="del">Supprimer</button></div></div></div>'}).join('')
   :'<div class="empty">'+(S.loaded?'Aucune trace. Ajoute un fichier GPX.':'Chargement…')+'</div>';
 }
 $('trList').addEventListener('change',e=>{

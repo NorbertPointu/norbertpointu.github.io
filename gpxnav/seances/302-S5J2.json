@@ -1,1 +1,1 @@
-{"id":"302-S5J2","titre":"S5 J2 Allure 80 %","etapes":[{"type":"footing","duree":1200},{"type":"effort","duree":960,"allure":300}]}
+{"id":"302-S5J2","titre":"S5 J2 Allure 80 %","sport":"course","etapes":[{"type":"footing","duree":1200,"attendre":true},{"type":"effort","duree":960,"allure":300}]}

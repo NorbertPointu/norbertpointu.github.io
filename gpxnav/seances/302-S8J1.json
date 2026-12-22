@@ -1,1 +1,1 @@
-{"id":"302-S8J1","titre":"S8 J1 Rappel 80 %","etapes":[{"type":"footing","duree":1200},{"type":"effort","duree":480,"allure":300},{"type":"footing","duree":600}]}
+{"id":"302-S8J1","titre":"S8 J1 Rappel 80 %","sport":"course","etapes":[{"type":"footing","duree":1200,"attendre":true},{"type":"effort","duree":480,"allure":300},{"type":"footing","duree":600}]}
