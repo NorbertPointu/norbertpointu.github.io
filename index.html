@@ -100,7 +100,8 @@ button.ic:hover{background:rgba(255,107,107,.12)}
 .rep4 input{padding:0 8px;text-align:center}
 .two{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px}
 .two .f.chk{white-space:nowrap;padding:8px 12px}
-.dh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.dh h3{min-width:0;margin-top:8px}
 .ed .row:last-child{flex-wrap:nowrap}
 .ed .row:last-child{align-items:center}
 .ed .row:last-child>button:not(.ic){flex:1 1 auto;min-width:0;padding:0 10px;white-space:nowrap}
@@ -542,13 +543,17 @@ function recapLines(j,sp){
   if(at>0)L.splice(at,0,'<li class="pz">⏸ Pause</li>');
   return L;
 }
+// Titre de la séance en modification.
+function titleRow(key,j){
+  return '<label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>';
+}
 const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h1.5v-8H10zm3.5 0v8H15v-8h-1.5z"/></svg>';
 const trashBtn=(act,attr,lab)=>'<button class="ic" data-act="'+act+'" '+attr+' aria-label="'+lab+'" title="'+lab+'">'+TRASH+'</button>';
 function hiitEditor(key,j){
   const fld=(lab,html)=>'<label class="f">'+lab+html+'</label>';
   const tm=(g,gi,f,v)=>'<input type="text" inputmode="numeric" placeholder="mm:ss" data-g="'+gi+'" data-f="'+f+'" value="'+(v?mmssIn(v):'')+'">';
   const nb=(gi,f,v)=>'<input type="number" inputmode="numeric" min="1" data-g="'+gi+'" data-f="'+f+'" value="'+(v||1)+'">';
-  return '<div class="ed" data-key="'+key+'" data-sp="hiit"><label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>'+
+  return '<div class="ed" data-key="'+key+'" data-sp="hiit">'+titleRow(key,j)+
   '<div class="two"><label class="f chk wait"><input type="checkbox" data-f="warmup"'+(j.warmup!==false?' checked':'')+'><span>Echauffement 5 min</span></label>'+
   '<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause</span></label></div>'+
   (j.groupes||[]).map((g,gi)=>'<div class="blk"><div class="bh"><b>Partie '+(gi+1)+'</b>'+trashBtn('delGroupe','data-g="'+gi+'"','Supprimer la partie')+'</div>'+
@@ -571,7 +576,7 @@ function editor(key,j,sp){
     if(sp==='velo')return d+t+fld('km/h','<input type="number" inputmode="decimal" min="0" max="80" step="0.5"'+a+' data-f="kmh" value="'+(s.kmh||'')+'">');
     return d+t+fld('% VMA','<input type="number" inputmode="numeric" min="0" max="120"'+a+' data-f="v" value="'+(s.v||'')+'">')+
       '<label class="f chk"><input type="checkbox"'+a+' data-f="eq"'+(s.eq?' checked':'')+'><span>= effort</span></label>';};
-  return '<div class="ed" data-key="'+key+'" data-sp="'+sp+'"><label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>'+
+  return '<div class="ed" data-key="'+key+'" data-sp="'+sp+'">'+titleRow(key,j)+
   (sp==='course'?'':'<label class="f chk wait"><input type="checkbox" data-f="attente"'+(j.attente!==false?' checked':'')+'><span>⏸ Pause</span></label>')+
   j.blocs.map((b,bi)=>'<div class="blk"><div class="bh"><b>Bloc '+(bi+1)+'</b>'+
       (sp==='course'&&bi>0?'<label class="f chk pzb"><input type="checkbox" data-b="'+bi+'" data-f="pause"'+(blocPause(j,bi)?' checked':'')+'><span>⏸ Pause avant</span></label>':'')+
@@ -611,9 +616,9 @@ document.querySelector('main').addEventListener('input',e=>{
 });
 function card(key,j,sp,kicker){
   const ed=S.edit[key];
-  // en modification : icône de suppression en haut à droite, à côté du titre (séances libres seulement)
-  const del=ed&&key.startsWith('L|')?trashBtn('delSeance','data-key="'+key+'"','Supprimer la séance'):'';
-  return '<div class="day'+(ed?' open':' tap')+'"'+(ed?'':' data-open="'+key+'" role="button" tabindex="0" aria-label="Modifier '+esc(j.titre||'la séance')+'"')+'>'+(kicker?'<div class="k">'+kicker+'</div>':'')+(del?'<div class="dh"><h3>'+esc((ed||j).titre||'Séance')+'</h3>'+del+'</div>':'<h3>'+esc((ed||j).titre||'Séance')+'</h3>')+
+  return '<div class="day'+(ed?' open':' tap')+'"'+(ed?'':' data-open="'+key+'" role="button" tabindex="0" aria-label="Modifier '+esc(j.titre||'la séance')+'"')+'>'+(kicker?'<div class="k">'+kicker+'</div>':'')+(ed?'':key.startsWith('L|')
+      ?'<div class="dh"><h3>'+esc(j.titre||'Séance')+'</h3>'+trashBtn('delSeance','data-key="'+key+'"','Supprimer la séance')+'</div>'   // séance libre : poubelle sur la carte
+      :'<h3>'+esc(j.titre||'Séance')+'</h3>')+
     (ed?editor(key,ed,sp):'<ol>'+recapLines(j,sp).join('')+'</ol>')+'</div>';
 }
 // clés : P|plan|semaine|jour ou L|sport|index
@@ -640,7 +645,8 @@ document.querySelector('main').addEventListener('click',e=>{
   if(!key||!['edit','cancel','ok','delSeance','addBloc','delBloc','addStep','delStep','addGroupe','delGroupe'].includes(act))return;
   const isL=key.startsWith('L|'),sp=isL?key.split('|')[1]:'course';
   if(act==='edit'){if(!need())return;S.edit[key]=clone(getJ(key))}
-  const j=S.edit[key];
+  if(act==='delSeance'&&!S.edit[key]&&!need())return;
+  const j=S.edit[key]||(act==='delSeance'?getJ(key):undefined);
   if(act==='cancel'){if(j._new)S.libres[sp].splice(+key.split('|')[2],1);delete S.edit[key]}
   if(act==='delSeance'){
     if(!confirm('Supprimer la séance « '+(j.titre||'')+' » ?'))return;
