@@ -97,6 +97,10 @@ main{max-width:1100px;margin:auto;padding:18px 16px 60px}
 button.ic{width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--line2);border-radius:12px;color:#ff6b6b;flex:none}
 button.ic svg{width:20px;height:20px;fill:currentColor}
 button.ic:hover{background:rgba(255,107,107,.12)}
+.dh button.ic.chk{margin-left:auto;color:var(--mut)}
+.dh button.ic.chk+button.ic{margin-left:0}
+.dh button.ic.chk.on{color:#4ade80;border-color:#4ade80;background:rgba(74,222,128,.12)}
+.dh button.ic.chk:hover{background:rgba(74,222,128,.12)}
 .card.opt{margin-bottom:16px;padding:6px 16px}
 .card.actif{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card.actif h3{grid-column:1/-1;margin:0;font-size:16px}
@@ -513,6 +517,7 @@ document.querySelector('main').addEventListener('change',e=>{
   const a=S.actif[sp]=actifOf(sp);
   if(el.value)a[f]=el.value;else delete a[f];
   mark((f==='seance'?'Séance':'Route')+' '+SPN[sp]+' au lancement');
+  if(f==='seance'){if(sp==='course')renderPlan();renderLibres(sp)}
 });
 
 /* ---------- modifications et envoi ---------- */
@@ -596,6 +601,19 @@ function titleRow(key,j){
   return '<label class="f ttl">Titre<input data-f="titre" value="'+esc(j.titre||'')+'"></label>';
 }
 const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h1.5v-8H10zm3.5 0v8H15v-8h-1.5z"/></svg>';
+// Case « en cours sur la montre » : la séance que la montre prend quand on choisit le sport.
+const CHK_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm5 14 8-8-1.4-1.4L10 14.2l-2.6-2.6L6 13l4 4z"/></svg>';
+const CHK_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v14h14V5H5z"/></svg>';
+function watchIdOf(key){
+  const k=key.split('|');
+  if(k[0]==='P')return k[1]+'-S'+(+k[2]+1)+'J'+(+k[3]+1);
+  const j=S.libres[k[1]][+k[2]];return j?k[1]+'-'+j.id:null;
+}
+const keySport=key=>key.startsWith('L|')?key.split('|')[1]:'course';
+function actifBtn(key){
+  const on=actifOf(keySport(key)).seance===watchIdOf(key),lab=on?'En cours sur la montre':'Mettre en cours sur la montre';
+  return '<button class="ic chk'+(on?' on':'')+'" data-act="actif" data-key="'+key+'" aria-pressed="'+on+'" aria-label="'+lab+'" title="'+lab+'">'+(on?CHK_ON:CHK_OFF)+'</button>';
+}
 const trashBtn=(act,attr,lab)=>'<button class="ic" data-act="'+act+'" '+attr+' aria-label="'+lab+'" title="'+lab+'">'+TRASH+'</button>';
 function hiitEditor(key,j){
   const fld=(lab,html)=>'<label class="f">'+lab+html+'</label>';
@@ -665,7 +683,7 @@ document.querySelector('main').addEventListener('input',e=>{
 function card(key,j,sp,kicker){
   const ed=S.edit[key];
   return '<div class="day'+(ed?' open':' tap')+'"'+(ed?'':' data-open="'+key+'" role="button" tabindex="0" aria-label="Modifier '+esc(j.titre||'la séance')+'"')+'>'+(kicker?'<div class="k">'+kicker+'</div>':'')+(ed?'':true
-      ?'<div class="dh"><h3>'+esc(j.titre||'Séance')+'</h3>'+trashBtn('delSeance','data-key="'+key+'"','Supprimer la séance')+'</div>'   // séance libre : poubelle sur la carte
+      ?'<div class="dh"><h3>'+esc(j.titre||'Séance')+'</h3>'+actifBtn(key)+trashBtn('delSeance','data-key="'+key+'"','Supprimer la séance')+'</div>'   // séance libre : poubelle sur la carte
       :'<h3>'+esc(j.titre||'Séance')+'</h3>')+
     (ed?editor(key,ed,sp):'<ol>'+recapLines(j,sp).join('')+'</ol>')+'</div>';
 }
@@ -690,6 +708,13 @@ document.querySelector('main').addEventListener('click',e=>{
   const tap=!e.target.closest('button,input,select,a')&&e.target.closest('.day[data-open]');
   const bt=tap?{dataset:{act:'edit',key:tap.dataset.open},closest:()=>null}:e.target.closest('button[data-act]');if(!bt)return;
   const act=bt.dataset.act,box=bt.closest('.ed'),key=bt.dataset.key||box?.dataset.key;
+  if(act==='actif'&&key){
+    if(!need())return;
+    const sp=keySport(key),id=watchIdOf(key),a=S.actif[sp]=actifOf(sp);
+    if(a.seance===id)delete a.seance;else a.seance=id;
+    mark(a.seance?'Séance '+SPN[sp]+' en cours sur la montre':'Plus de séance '+SPN[sp]+' en cours');
+    renderActif(sp);if(sp==='course')renderPlan();renderLibres(sp);return;
+  }
   if(!key||!['edit','cancel','ok','delSeance','addBloc','delBloc','addStep','delStep','addGroupe','delGroupe'].includes(act))return;
   const isL=key.startsWith('L|'),sp=isL?key.split('|')[1]:'course';
   if(act==='edit'){if(!need())return;S.edit[key]=clone(getJ(key))}
